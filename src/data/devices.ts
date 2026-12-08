@@ -3,6 +3,12 @@ import type { LucideIcon } from 'lucide-react'
 
 export type Status = 'Online' | 'Unknown' | 'Not seen'
 
+export const statusLabels: Record<Status, string> = {
+  Online: 'Online',
+  Unknown: 'Unknown',
+  'Not seen': 'Offline',
+}
+
 export const deviceGroups = [
   { name: 'Computers', icon: Laptop, className: 'sage' },
   { name: 'Mobile', icon: Smartphone, className: 'blue' },

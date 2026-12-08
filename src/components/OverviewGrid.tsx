@@ -7,8 +7,8 @@ function OverviewGrid() {
   const notSeenCount = devices.filter((device) => device.status === 'Not seen').length
   const cards = [
     { label: 'TOTAL DEVICES', count: devices.length, icon: Network, footer: discovery.snapshot ? 'From the last scan' : 'No scan yet', muted: false },
-    { label: 'REPLIED', count: onlineCount, icon: Radio, footer: 'Replied to the last scan', muted: false },
-    { label: 'NOT SEEN', count: notSeenCount, icon: Wifi, footer: 'Not found in the last scan', muted: true },
+    { label: 'ONLINE', count: onlineCount, icon: Radio, footer: 'Responded to the last scan', muted: false },
+    { label: 'OFFLINE', count: notSeenCount, icon: Wifi, footer: 'Not found in the last scan', muted: true },
   ]
 
   return (

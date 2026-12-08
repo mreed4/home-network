@@ -619,6 +619,16 @@ tbody tr:first-child td {
   color: #405749;
   font-size: 12px;
 }
+.router-badge {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 3px 7px;
+  border-radius: 20px;
+  background: #e8f1e8;
+  color: #527a5d;
+  font-size: 10px;
+  font-weight: 700;
+}
 .device-name small {
   display: block;
   color: #a6b3a8;
@@ -1102,6 +1112,10 @@ footer > span:first-child {
 }
 .theme-dark .device-name strong {
   color: #d9e6f2;
+}
+.theme-dark .router-badge {
+  background: #1b3550;
+  color: #9bcbed;
 }
 .theme-dark .device-name small {
   color: #91a6bb;

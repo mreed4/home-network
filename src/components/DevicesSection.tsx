@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Search } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
-import { deviceGroups, isDeviceCategory } from '../data/devices'
+import { deviceGroups, isDeviceCategory, statusLabels } from '../data/devices'
 import type { Status } from '../data/devices'
+
+const likelyRouterIp = '192.168.12.1'
 
 function DevicesSection() {
   const { devices, people, assignments, assignDevice, canAssign, canSetCategory, setDeviceCategory } = useNetworkContext()
@@ -11,7 +13,7 @@ function DevicesSection() {
   const filteredDevices = devices.filter((device) => {
     const matchesStatus = filter === 'All' || device.status === filter
     const assignedPerson = people.find((person) => person.id === assignments[device.id])?.name ?? 'unassigned'
-    const text = `${device.name} ${device.description} ${device.category} ${device.ip} ${assignedPerson}`.toLowerCase()
+    const text = `${device.name} ${device.description} ${device.category} ${device.ip} ${assignedPerson} ${device.ip === likelyRouterIp ? 'likely router' : ''}`.toLowerCase()
     return matchesStatus && text.includes(query.trim().toLowerCase())
   })
 
@@ -45,7 +47,7 @@ function DevicesSection() {
                 onClick={() => setFilter(value)}
                 key={value}
               >
-                {value === 'All' ? 'All devices' : value === 'Online' ? 'Replied' : value}
+                {value === 'All' ? 'All devices' : statusLabels[value]}
               </button>
             ))}
           </div>
@@ -60,7 +62,11 @@ function DevicesSection() {
                   <td>
                     <div className="device-name">
                       <span className="device-icon"><Icon size={19} /></span>
-                      <span><strong>{name}</strong><small>{description}</small></span>
+                      <span>
+                        <strong>{name}</strong>
+                        {ip === likelyRouterIp && <span className="router-badge">Likely router</span>}
+                        <small>{description}</small>
+                      </span>
                     </div>
                   </td>
                   <td className="ip-address">{ip}</td>
@@ -96,7 +102,7 @@ function DevicesSection() {
                       {people.map((person) => <option value={person.id} key={person.id}>{person.name}</option>)}
                     </select>
                   </td>
-                  <td><span className={`status ${status.toLowerCase().replace(' ', '-')}`}><span />{status === 'Online' ? 'Replied' : status}</span></td>
+                  <td><span className={`status ${status.toLowerCase().replace(' ', '-')}`}><span />{statusLabels[status]}</span></td>
                 </tr>
               ))}
             </tbody>

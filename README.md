@@ -8,7 +8,9 @@ saved in localStorage in the current browser. Assign discovered devices to
 people or Household using the device list. Devices start as Other; use the type
 selector to categorize them. Assignments and device types are saved in IndexedDB
 separately for each detected network. The network map shows only types with
-devices, including devices retained as Not seen.
+devices, including devices labeled Offline.
+The device at `192.168.12.1` is marked as a likely router; this is a hint based
+on its address, not a confirmed gateway, and the address can be reused.
 Use the header toggle to switch between the default light theme and a blue-tinted
 dark theme. The theme preference is saved in localStorage in the current browser.
 Shared theme and network state are provided by the contexts in `src/contexts`;
@@ -36,9 +38,10 @@ The scanner uses the current default IPv4 route, probes up to 254 usable
 addresses, and reads the local neighbor table. Windows and macOS require `ping`
 and `arp`; Linux requires `ping` and `ip` (iproute2). Firewalls, client isolation,
 sleeping devices, and unavailable neighbor entries can make results incomplete.
-Replied means a device responded during the last scan; Unknown means it appeared
+Online means a device responded during the last scan; Unknown means it appeared
 in the neighbor table but did not reply. Devices absent from a later scan of the
-same detected network are retained as Not seen, not assumed offline.
+same detected network are retained and labeled Offline. This means they were not
+found in the last scan, not that they are definitely disconnected.
 The scanner also asks IPv4 DNS servers on the current network for reverse-DNS
 names. Names may be missing, stale, or different from a device's advertised
 name; mDNS and NetBIOS are not queried. Devices without a name show their IP
