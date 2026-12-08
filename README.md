@@ -11,6 +11,9 @@ separately for each detected network. The network map shows only types with
 devices, including devices labeled Offline.
 The device at `192.168.12.1` is marked as a likely router; this is a hint based
 on its address, not a confirmed gateway, and the address can be reused.
+Use **Show likely router** in the full list to include or hide it across the dashboard, including
+counts. Hiding it does not delete scan results or assignments. The router is
+shown again when the page is reloaded.
 Use the header toggle to switch between the default light theme and a blue-tinted
 dark theme. The theme preference is saved in localStorage in the current browser.
 Shared theme and network state are provided by the contexts in `src/contexts`;

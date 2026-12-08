@@ -1,7 +1,7 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { DeviceAssignments } from '../data/deviceAssignments'
-import { deviceGroups } from '../data/devices'
+import { deviceGroups, isLikelyRouter } from '../data/devices'
 import type { Device, DeviceCategory } from '../data/devices'
 import type { Person } from '../data/people'
 import useDeviceAssignments from '../hooks/useDeviceAssignments'
@@ -11,6 +11,8 @@ import usePeople from '../hooks/usePeople'
 
 export type NetworkContextValue = {
   devices: readonly Device[]
+  showRouter: boolean
+  toggleRouter: () => void
   people: readonly Person[]
   peopleError: string | null
   canEditPeople: boolean
@@ -32,11 +34,12 @@ export type NetworkContextValue = {
 export const NetworkContext = createContext<NetworkContextValue | null>(null)
 
 export function NetworkProvider({ children }: { children: ReactNode }) {
+  const [showRouter, setShowRouter] = useState(true)
   const discovery = useDiscovery()
   const { people, peopleError, canEditPeople, addPerson } = usePeople()
   const { assignments, canAssign, storageError, assignDevice, canRetryAssignments, retryAssignments } = useDeviceAssignments(discovery.snapshot?.networkKey ?? null)
   const { categories, canSetCategory, setDeviceCategory, categoryError, canRetryCategories, retryCategories } = useDeviceCategories(discovery.snapshot?.networkKey ?? null)
-  const devices: Device[] = (discovery.snapshot?.devices ?? []).map((device) => {
+  const devices: Device[] = (discovery.snapshot?.devices ?? []).filter((device) => showRouter || !isLikelyRouter(device.ip)).map((device) => {
     const category = categories[device.id] ?? 'Other'
     const group = deviceGroups.find((item) => item.name === category)
     if (!group) throw new Error(`Unknown device type: ${category}`)
@@ -53,7 +56,8 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
 
   return (
     <NetworkContext.Provider value={{
-      devices, people, peopleError, canEditPeople, addPerson, assignments,
+      devices, showRouter, toggleRouter: () => setShowRouter((current) => !current),
+      people, peopleError, canEditPeople, addPerson, assignments,
       canAssign: canAssign && canEditPeople, storageError, assignDevice, canRetryAssignments, retryAssignments,
       canSetCategory, setDeviceCategory, categoryError, canRetryCategories, retryCategories, discovery,
     }}>

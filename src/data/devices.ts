@@ -3,6 +3,10 @@ import type { LucideIcon } from 'lucide-react'
 
 export type Status = 'Online' | 'Unknown' | 'Not seen'
 
+export function isLikelyRouter(ip: string): boolean {
+  return ip === '192.168.12.1'
+}
+
 export const statusLabels: Record<Status, string> = {
   Online: 'Online',
   Unknown: 'Unknown',

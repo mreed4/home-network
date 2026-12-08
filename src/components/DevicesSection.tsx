@@ -1,19 +1,17 @@
 import { useState } from 'react'
 import { Search } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
-import { deviceGroups, isDeviceCategory, statusLabels } from '../data/devices'
+import { deviceGroups, isDeviceCategory, isLikelyRouter, statusLabels } from '../data/devices'
 import type { Status } from '../data/devices'
 
-const likelyRouterIp = '192.168.12.1'
-
 function DevicesSection() {
-  const { devices, people, assignments, assignDevice, canAssign, canSetCategory, setDeviceCategory } = useNetworkContext()
+  const { devices, people, assignments, assignDevice, canAssign, canSetCategory, setDeviceCategory, showRouter, toggleRouter } = useNetworkContext()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<'All' | Status>('All')
   const filteredDevices = devices.filter((device) => {
     const matchesStatus = filter === 'All' || device.status === filter
     const assignedPerson = people.find((person) => person.id === assignments[device.id])?.name ?? 'unassigned'
-    const text = `${device.name} ${device.description} ${device.category} ${device.ip} ${assignedPerson} ${device.ip === likelyRouterIp ? 'likely router' : ''}`.toLowerCase()
+    const text = `${device.name} ${device.description} ${device.category} ${device.ip} ${assignedPerson} ${isLikelyRouter(device.ip) ? 'likely router' : ''}`.toLowerCase()
     return matchesStatus && text.includes(query.trim().toLowerCase())
   })
 
@@ -25,15 +23,21 @@ function DevicesSection() {
           <h2 id="devices-title">Meet your devices <span className="device-count">{devices.length}</span></h2>
           <p>All the familiar faces on your network, in one place.</p>
         </div>
-        <div className="search-wrap">
-          <Search size={17} />
-          <label className="sr-only" htmlFor="device-search">Search devices</label>
-          <input
-            id="device-search"
-            placeholder="Search devices..."
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
+        <div className="device-heading-actions">
+          <div className="search-wrap">
+            <Search size={17} />
+            <label className="sr-only" htmlFor="device-search">Search devices</label>
+            <input
+              id="device-search"
+              placeholder="Search devices..."
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+          </div>
+          <button type="button" className="router-toggle" role="switch" aria-checked={showRouter} onClick={toggleRouter}>
+            <span className="router-toggle-track" aria-hidden="true"><span /></span>
+            Show likely router
+          </button>
         </div>
       </div>
       <div className="device-panel">
@@ -64,7 +68,7 @@ function DevicesSection() {
                       <span className="device-icon"><Icon size={19} /></span>
                       <span>
                         <strong>{name}</strong>
-                        {ip === likelyRouterIp && <span className="router-badge">Likely router</span>}
+                        {isLikelyRouter(ip) && <span className="router-badge">Likely router</span>}
                         <small>{description}</small>
                       </span>
                     </div>
@@ -110,7 +114,9 @@ function DevicesSection() {
         </div>
         {filteredDevices.length === 0 && (
           <div className="empty-state">
-            {devices.length === 0 ? 'No devices available on this network.' : 'No devices match your search and filter.'}
+            {devices.length === 0
+              ? showRouter ? 'No devices available on this network.' : 'No visible devices on this network.'
+              : 'No devices match your search and filter.'}
           </div>
         )}
       </div>

@@ -214,6 +214,38 @@ h1 {
   cursor: not-allowed;
   opacity: 0.65;
 }
+.router-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  padding: 6px 0;
+  background: transparent;
+  color: #61776a;
+  font-size: 12px;
+  font-weight: 700;
+}
+.router-toggle-track {
+  width: 30px;
+  height: 18px;
+  padding: 2px;
+  border-radius: 20px;
+  background: #a6b1aa;
+}
+.router-toggle-track span {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s ease;
+}
+.router-toggle[aria-checked="true"] .router-toggle-track {
+  background: #4d8062;
+}
+.router-toggle[aria-checked="true"] .router-toggle-track span {
+  transform: translateX(12px);
+}
 .discovery-error {
   margin: 0 0 22px;
 }
@@ -504,6 +536,11 @@ h1 {
 .device-heading {
   align-items: end;
   margin-bottom: 19px;
+}
+.device-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 .device-count {
   font-family: "DM Sans", sans-serif;
@@ -824,6 +861,10 @@ footer > span:first-child {
     align-items: stretch;
     flex-direction: column;
   }
+  .device-heading-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
   .search-wrap {
     width: 100%;
   }
@@ -957,6 +998,15 @@ footer > span:first-child {
 }
 .theme-dark .discovery-button:hover:not(:disabled) {
   background: #244761;
+}
+.theme-dark .router-toggle-track {
+  background: #52677e;
+}
+.theme-dark .router-toggle {
+  color: #a0b3c7;
+}
+.theme-dark .router-toggle[aria-checked="true"] .router-toggle-track {
+  background: #3982aa;
 }
 .theme-dark .summary-card,
 .theme-dark .network-card,
