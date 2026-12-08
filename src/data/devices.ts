@@ -3,15 +3,15 @@ import {
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
-export type Status = 'Online' | 'Offline'
+export type Status = 'Online' | 'Offline' | 'Unknown' | 'Not seen'
 
 export type Device = {
   id: string
   name: string
   description: string
-  category: 'Computers' | 'Mobile' | 'Entertainment' | 'Smart home'
+  category: 'Computers' | 'Mobile' | 'Entertainment' | 'Smart home' | 'Other'
   ip: string
-  connection: 'Wi-Fi' | 'Ethernet'
+  connection: 'Wi-Fi' | 'Ethernet' | 'Unknown'
   status: Status
   personId: string | null
   icon: LucideIcon

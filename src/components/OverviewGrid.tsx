@@ -2,13 +2,14 @@ import { Network, Radio, Wifi } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
 
 function OverviewGrid() {
-  const { devices, selectedNetwork } = useNetworkContext()
+  const { devices, selectedNetwork, discovery } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
   const onlineCount = devices.filter((device) => device.status === 'Online').length
+  const notSeenCount = devices.filter((device) => device.status === 'Not seen').length
   const cards = [
-    { label: 'TOTAL DEVICES', count: devices.length, icon: Network, footer: isDummy ? 'In this sample network' : 'No network connected', showStatus: isDummy, muted: false },
-    { label: 'ONLINE NOW', count: onlineCount, icon: Radio, footer: isDummy ? 'Ready and connected' : 'No devices available', showStatus: false, muted: false },
-    { label: 'OFFLINE', count: devices.length - onlineCount, icon: Wifi, footer: isDummy ? 'Not currently connected' : 'No devices available', showStatus: false, muted: true },
+    { label: 'TOTAL DEVICES', count: devices.length, icon: Network, footer: isDummy ? 'In this sample network' : discovery.snapshot ? 'From the last scan' : 'No scan yet', showStatus: isDummy, muted: false },
+    { label: isDummy ? 'ONLINE NOW' : 'REPLIED', count: onlineCount, icon: Radio, footer: isDummy ? 'Ready and connected' : 'Replied to the last scan', showStatus: false, muted: false },
+    { label: isDummy ? 'OFFLINE' : 'NOT SEEN', count: isDummy ? devices.length - onlineCount : notSeenCount, icon: Wifi, footer: isDummy ? 'Not currently connected' : 'Not found in the last scan', showStatus: false, muted: true },
   ]
 
   return (

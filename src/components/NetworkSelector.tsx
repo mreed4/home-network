@@ -4,7 +4,7 @@ import { useNetworkContext } from '../contexts/NetworkContext'
 
 const networks = [
   { id: 'dummy', name: 'Dummy network', description: 'Explore sample devices', icon: Network },
-  { id: 'actual', name: 'Actual network', description: 'No network connected', icon: Router },
+  { id: 'actual', name: 'Actual network', description: 'Scan your current network', icon: Router },
 ] as const
 
 function NetworkSelector() {

@@ -4,7 +4,7 @@ import { useNetworkContext } from '../contexts/NetworkContext'
 import type { Status } from '../data/devices'
 
 function DevicesSection() {
-  const { devices, people, assignments, assignDevice } = useNetworkContext()
+  const { devices, people, assignments, assignDevice, selectedNetwork } = useNetworkContext()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<'All' | Status>('All')
   const filteredDevices = devices.filter((device) => {
@@ -36,7 +36,9 @@ function DevicesSection() {
       <div className="device-panel">
         <div className="table-controls">
           <div className="filters" aria-label="Filter devices by status">
-            {(['All', 'Online', 'Offline'] as const).map((value) => (
+            {(selectedNetwork === 'dummy'
+              ? ['All', 'Online', 'Offline'] as const
+              : ['All', 'Online', 'Unknown', 'Not seen'] as const).map((value) => (
               <button
                 type="button"
                 className={filter === value ? 'active' : ''}
@@ -44,7 +46,7 @@ function DevicesSection() {
                 onClick={() => setFilter(value)}
                 key={value}
               >
-                {value === 'All' ? 'All devices' : value}
+                {value === 'All' ? 'All devices' : value === 'Online' && selectedNetwork === 'actual' ? 'Replied' : value}
               </button>
             ))}
           </div>
@@ -63,20 +65,24 @@ function DevicesSection() {
                     </div>
                   </td>
                   <td className="ip-address">{ip}</td>
-                  <td><span className="connection">{connection === 'Wi-Fi' ? <Wifi size={15} /> : <Network size={15} />}{connection}</span></td>
+                  <td><span className="connection">{connection === 'Wi-Fi' ? <Wifi size={15} /> : connection === 'Ethernet' ? <Network size={15} /> : null}{connection}</span></td>
                   <td>
-                    <label className="sr-only" htmlFor={`person-${id}`}>Assign {name} to a person</label>
-                    <select
-                      id={`person-${id}`}
-                      className="person-select"
-                      value={assignments[id] ?? ''}
-                      onChange={(event) => assignDevice(id, event.currentTarget.value || null)}
-                    >
-                      <option value="">Unassigned</option>
-                      {people.map((person) => <option value={person.id} key={person.id}>{person.name}</option>)}
-                    </select>
+                    {people.length === 0 ? 'Unassigned' : (
+                      <>
+                        <label className="sr-only" htmlFor={`person-${id}`}>Assign {name} to a person</label>
+                        <select
+                          id={`person-${id}`}
+                          className="person-select"
+                          value={assignments[id] ?? ''}
+                          onChange={(event) => assignDevice(id, event.currentTarget.value || null)}
+                        >
+                          <option value="">Unassigned</option>
+                          {people.map((person) => <option value={person.id} key={person.id}>{person.name}</option>)}
+                        </select>
+                      </>
+                    )}
                   </td>
-                  <td><span className={`status ${status.toLowerCase()}`}><span />{status}</span></td>
+                  <td><span className={`status ${status.toLowerCase().replace(' ', '-')}`}><span />{status === 'Online' && selectedNetwork === 'actual' ? 'Replied' : status}</span></td>
                 </tr>
               ))}
             </tbody>

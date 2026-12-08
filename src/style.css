@@ -284,6 +284,34 @@ h1 {
 .demo-notice strong {
   color: #496d54;
 }
+.discovery-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+  color: #718779;
+  font-size: 12px;
+}
+.discovery-button {
+  border: 1px solid #6f9d7c;
+  border-radius: 9px;
+  padding: 10px 15px;
+  background: #e8f1ea;
+  color: #355e42;
+  font-size: 12px;
+  font-weight: 700;
+}
+.discovery-button:hover:not(:disabled) {
+  background: #dcecdf;
+}
+.discovery-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.discovery-error {
+  margin: 0 0 22px;
+}
 .overview-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -708,7 +736,9 @@ tbody tr:first-child td {
   color: #6b9b76;
   background: #eef7ef;
 }
-.status.offline {
+.status.offline,
+.status.unknown,
+.status.not-seen {
   color: #a2aaa3;
   background: #f3f5f2;
 }
@@ -1024,6 +1054,17 @@ footer > span:first-child {
 .theme-dark .demo-notice strong {
   color: #d0e9f8;
 }
+.theme-dark .discovery-controls {
+  color: #a0b3c7;
+}
+.theme-dark .discovery-button {
+  border-color: #3a6685;
+  background: #1b3550;
+  color: #d2e7f6;
+}
+.theme-dark .discovery-button:hover:not(:disabled) {
+  background: #244761;
+}
 .theme-dark .summary-card,
 .theme-dark .network-card,
 .theme-dark .device-panel {
@@ -1190,7 +1231,9 @@ footer > span:first-child {
   background: #173542;
   color: #8fd7c2;
 }
-.theme-dark .status.offline {
+.theme-dark .status.offline,
+.theme-dark .status.unknown,
+.theme-dark .status.not-seen {
   background: #273244;
   color: #a8b6c5;
 }

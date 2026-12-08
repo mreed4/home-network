@@ -1,0 +1,163 @@
+import { execFile } from 'node:child_process'
+import { createSocket } from 'node:dgram'
+import { networkInterfaces, platform } from 'node:os'
+import { promisify } from 'node:util'
+
+const execFileAsync = promisify(execFile)
+const maxHosts = 254
+
+function ipv4Number(address) {
+  const parts = address.split('.')
+  if (parts.length !== 4 || parts.some((part) => !/^\d{1,3}$/.test(part) || Number(part) > 255)) {
+    throw new Error(`Invalid IPv4 address: ${address}`)
+  }
+  return parts.reduce((value, part) => (value * 256) + Number(part), 0)
+}
+
+function ipv4Address(value) {
+  return [24, 16, 8, 0].map((shift) => (value >>> shift) & 255).join('.')
+}
+
+export function hostsForInterface(address, cidr) {
+  const match = /^(\d{1,2})$/.exec(cidr)
+  const prefix = match ? Number(match[1]) : -1
+  if (prefix < 0 || prefix > 32) throw new Error('The current network has an invalid IPv4 prefix.')
+
+  const ip = ipv4Number(address)
+  const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0
+  const network = (ip & mask) >>> 0
+  const broadcast = (network | (~mask >>> 0)) >>> 0
+  const first = prefix >= 31 ? network : network + 1
+  const last = prefix >= 31 ? broadcast : broadcast - 1
+  const count = last - first + 1
+  if (count > maxHosts) {
+    throw new Error(`The current network has ${count} addresses; scans are limited to ${maxHosts}.`)
+  }
+  return Array.from({ length: count }, (_, index) => ipv4Address(first + index))
+}
+
+async function routedAddress() {
+  return new Promise((resolve, reject) => {
+    const socket = createSocket('udp4')
+    socket.once('error', (error) => {
+      socket.close()
+      reject(error)
+    })
+    // Connecting a UDP socket selects a route without sending a packet.
+    socket.connect(9, '192.0.2.1', () => {
+      const { address } = socket.address()
+      socket.close()
+      resolve(address)
+    })
+  })
+}
+
+export async function currentInterface() {
+  const address = await routedAddress()
+  for (const [name, entries] of Object.entries(networkInterfaces())) {
+    const entry = entries?.find((item) => item.family === 'IPv4' && !item.internal && item.address === address)
+    if (entry?.cidr) {
+      const prefix = entry.cidr.split('/')[1]
+      return { name, address, prefix, mac: normalizeMac(entry.mac) }
+    }
+  }
+  throw new Error('Could not determine the current IPv4 network interface.')
+}
+
+function normalizeMac(value) {
+  if (typeof value !== 'string') return null
+  const parts = value.toLowerCase().split(/[:-]/)
+  if (parts.length !== 6 || parts.some((part) => !/^[0-9a-f]{1,2}$/.test(part))) return null
+  const mac = parts.map((part) => part.padStart(2, '0')).join(':')
+  if (mac === '00:00:00:00:00:00' || (parseInt(parts[0], 16) & 1) !== 0) return null
+  return mac
+}
+
+export function parseNeighbors(output, allowedAddresses, system, current) {
+  const allowed = new Set(allowedAddresses)
+  const neighbors = new Map()
+  let currentWindowsInterface = false
+  for (const line of output.split(/\r?\n/)) {
+    const address = line.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/)?.[0]
+    if (system === 'win32' && address && /---/.test(line)) {
+      currentWindowsInterface = address === current.address
+      continue
+    }
+    if (system === 'win32' && !currentWindowsInterface) continue
+    if (system === 'darwin' && !line.includes(` on ${current.name} `)) continue
+    const rawMac = line.match(/\b[0-9a-f]{1,2}(?:[:-][0-9a-f]{1,2}){5}\b/i)?.[0]
+    const mac = normalizeMac(rawMac)
+    if (address && mac && allowed.has(address)) neighbors.set(address, mac)
+  }
+  return neighbors
+}
+
+export async function readNeighbors(system, hosts, current, execute = execFileAsync) {
+  const command = system === 'linux' ? 'ip' : 'arp'
+  const args = system === 'linux' ? ['neigh', 'show', 'dev', current.name] : ['-a']
+  try {
+    const { stdout, stderr } = await execute(command, args, { timeout: 5000, windowsHide: true })
+    if (stderr.trim()) throw new Error(stderr.trim())
+    return parseNeighbors(stdout, hosts, system, current)
+  } catch (error) {
+    throw new Error(`Could not read the neighbor table using ${command}: ${error.message}`)
+  }
+}
+
+async function ping(address, system) {
+  const args = system === 'win32'
+    ? ['-n', '1', '-w', '1000', address]
+    : system === 'darwin'
+      ? ['-n', '-c', '1', '-W', '1000', address]
+      : ['-n', '-c', '1', '-W', '1', address]
+  try {
+    const { stdout } = await execFileAsync('ping', args, { timeout: 4000, windowsHide: true })
+    return /\bttl[=\s:]+\d+/i.test(stdout)
+  } catch (error) {
+    if (error.code === 1 && !error.killed) return false
+    throw new Error(`Could not run ping: ${error.message}`)
+  }
+}
+
+export async function discoverDevices({
+  getInterface = currentInterface,
+  probe = ping,
+  getNeighbors = readNeighbors,
+  system = platform(),
+  now = () => new Date(),
+} = {}) {
+  if (!['win32', 'darwin', 'linux'].includes(system)) throw new Error('This operating system is not supported.')
+  const current = await getInterface()
+  const hosts = hostsForInterface(current.address, current.prefix)
+  const replies = new Set([current.address])
+  let next = 0
+  let probeError
+  await Promise.all(Array.from({ length: Math.min(20, hosts.length) }, async () => {
+    while (next < hosts.length && !probeError) {
+      const address = hosts[next++]
+      try {
+        if (address !== current.address && await probe(address, system)) replies.add(address)
+      } catch (error) {
+        probeError = error
+      }
+    }
+  }))
+  if (probeError) throw probeError
+
+  const neighbors = await getNeighbors(system, hosts, current)
+  if (current.mac) neighbors.set(current.address, current.mac)
+  const found = new Map()
+  for (const ip of hosts) {
+    const mac = neighbors.get(ip) ?? null
+    const responded = replies.has(ip)
+    if (!responded && !mac) continue
+    const key = mac ?? ip
+    if (!found.has(key) || responded) found.set(key, { ip, mac, responded })
+  }
+
+  return {
+    networkKey: `${current.name}|${hosts[0]}/${current.prefix}`,
+    scannedAt: now().toISOString(),
+    addresses: [...found.values()],
+  }
+}
