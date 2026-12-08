@@ -1,12 +1,9 @@
 import { ArrowUpRight, Router } from 'lucide-react'
+import { useNetworkContext } from '../contexts/NetworkContext'
 import { deviceGroups } from '../data/devices'
-import type { Device } from '../data/devices'
 
-type NetworkMapProps = {
-  devices: readonly Device[]
-}
-
-function NetworkMap({ devices }: NetworkMapProps) {
+function NetworkMap() {
+  const { devices } = useNetworkContext()
   return (
     <section className="network-card" aria-labelledby="network-title">
       <div className="section-heading">

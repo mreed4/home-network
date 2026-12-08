@@ -1,11 +1,8 @@
 import { Network, Radio, Wifi } from 'lucide-react'
-import type { Device } from '../data/devices'
+import { useNetworkContext } from '../contexts/NetworkContext'
 
-type OverviewGridProps = {
-  devices: readonly Device[]
-}
-
-function OverviewGrid({ devices }: OverviewGridProps) {
+function OverviewGrid() {
+  const { devices } = useNetworkContext()
   const onlineCount = devices.filter((device) => device.status === 'Online').length
   const cards = [
     { label: 'TOTAL DEVICES', count: devices.length, icon: Network, footer: 'In this sample network', showStatus: true, muted: false },

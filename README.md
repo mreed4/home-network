@@ -9,6 +9,8 @@ The device list supports demo assignments to the sample people in `src/data/peop
 assignments are saved in IndexedDB in the current browser.
 Use the header toggle to switch between the default light theme and a blue-tinted
 dark theme. The theme preference is saved in localStorage in the current browser.
+Shared theme and network state are provided by the contexts in `src/contexts`;
+device filtering and the network menu's open state remain local to their components.
 
 ## Getting started
 

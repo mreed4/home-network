@@ -1,16 +1,10 @@
 import { useState } from 'react'
 import { Network, Search, Wifi } from 'lucide-react'
-import type { DeviceAssignments } from '../data/deviceAssignments'
-import type { Device, Status } from '../data/devices'
-import { people } from '../data/people'
+import { useNetworkContext } from '../contexts/NetworkContext'
+import type { Status } from '../data/devices'
 
-type DevicesSectionProps = {
-  devices: readonly Device[]
-  assignments: DeviceAssignments
-  onAssignmentChange: (deviceId: string, personId: string | null) => void
-}
-
-function DevicesSection({ devices, assignments, onAssignmentChange }: DevicesSectionProps) {
+function DevicesSection() {
+  const { devices, people, assignments, assignDevice } = useNetworkContext()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<'All' | Status>('All')
   const filteredDevices = devices.filter((device) => {
@@ -76,7 +70,7 @@ function DevicesSection({ devices, assignments, onAssignmentChange }: DevicesSec
                       id={`person-${id}`}
                       className="person-select"
                       value={assignments[id] ?? ''}
-                      onChange={(event) => onAssignmentChange(id, event.currentTarget.value || null)}
+                      onChange={(event) => assignDevice(id, event.currentTarget.value || null)}
                     >
                       <option value="">Unassigned</option>
                       {people.map((person) => <option value={person.id} key={person.id}>{person.name}</option>)}

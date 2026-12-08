@@ -1,19 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronDown, Network, Router } from 'lucide-react'
-
-export type NetworkSelection = 'dummy' | 'actual'
-
-type NetworkSelectorProps = {
-  selected: NetworkSelection
-  onSelect: (network: NetworkSelection) => void
-}
+import { useNetworkContext } from '../contexts/NetworkContext'
 
 const networks = [
   { id: 'dummy', name: 'Dummy network', description: 'Explore sample devices', icon: Network },
   { id: 'actual', name: 'Actual network', description: 'No network connected', icon: Router },
 ] as const
 
-function NetworkSelector({ selected, onSelect }: NetworkSelectorProps) {
+function NetworkSelector() {
+  const { selectedNetwork: selected, setSelectedNetwork } = useNetworkContext()
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -69,7 +64,7 @@ function NetworkSelector({ selected, onSelect }: NetworkSelectorProps) {
               key={id}
               aria-pressed={selected === id}
               onClick={() => {
-                onSelect(id)
+                setSelectedNetwork(id)
                 setIsOpen(false)
                 buttonRef.current?.focus()
               }}

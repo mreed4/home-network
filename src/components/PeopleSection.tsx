@@ -1,13 +1,8 @@
-import type { Device } from '../data/devices'
-import type { DeviceAssignments } from '../data/deviceAssignments'
-import { people } from '../data/people'
+import { useNetworkContext } from '../contexts/NetworkContext'
 
-type PeopleSectionProps = {
-  devices: readonly Device[]
-  assignments: DeviceAssignments
-}
+function PeopleSection() {
+  const { devices, people, assignments } = useNetworkContext()
 
-function PeopleSection({ devices, assignments }: PeopleSectionProps) {
   return (
     <section className="people-section" aria-labelledby="people-title">
       <div className="section-heading">

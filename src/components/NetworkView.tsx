@@ -1,22 +1,14 @@
 import { Router } from 'lucide-react'
-import type { DeviceAssignments } from '../data/deviceAssignments'
-import { devices } from '../data/devices'
+import { useNetworkContext } from '../contexts/NetworkContext'
 import DevicesSection from './DevicesSection'
 import NetworkIntro from './NetworkIntro'
 import NetworkMap from './NetworkMap'
-import type { NetworkSelection } from './NetworkSelector'
 import OverviewGrid from './OverviewGrid'
 import PeopleSection from './PeopleSection'
 
-type NetworkViewProps = {
-  network: NetworkSelection
-  assignments: DeviceAssignments
-  storageError: string | null
-  onAssignmentChange: (deviceId: string, personId: string | null) => void
-}
-
-function NetworkView({ network, assignments, storageError, onAssignmentChange }: NetworkViewProps) {
-  if (network === 'actual') {
+function NetworkView() {
+  const { selectedNetwork, storageError } = useNetworkContext()
+  if (selectedNetwork === 'actual') {
     return (
       <section className="actual-network-empty" aria-labelledby="actual-network-title">
         <span className="actual-network-icon"><Router size={24} aria-hidden="true" /></span>
@@ -30,11 +22,11 @@ function NetworkView({ network, assignments, storageError, onAssignmentChange }:
   return (
     <>
       <NetworkIntro />
-      <OverviewGrid devices={devices} />
-      <NetworkMap devices={devices} />
-      <PeopleSection devices={devices} assignments={assignments} />
+      <OverviewGrid />
+      <NetworkMap />
+      <PeopleSection />
       {storageError && <p className="storage-notice" role="alert">{storageError}</p>}
-      <DevicesSection devices={devices} assignments={assignments} onAssignmentChange={onAssignmentChange} />
+      <DevicesSection />
     </>
   )
 }
