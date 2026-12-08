@@ -1,11 +1,15 @@
 # Homefield
 
-A Vite and React dashboard for visualizing a home network.
+A Vite and React dashboard for visualizing a home network. Use the header menu
+to switch between the Actual network and the Dummy network. The selected network
+is remembered in localStorage. The dummy network contains fictional devices and
+people; its people, assignments, and device types are saved separately from the
+actual network. The dummy network includes an example **New** device.
 The local discovery service scans only when requested; it does not connect to a
 router API. Search and status filters apply to discovered devices.
 Add people in the People section; Household is included by default. People are
 saved in localStorage in the current browser. Assign discovered devices to
-people or Household using the device list. Devices start as Other; use the type
+people or Household using the device list. Discovered devices start as Other; use the type
 selector to categorize them. Assignments and device types are saved in IndexedDB
 separately for each detected network. The network map shows only types with
 devices, including devices labeled Offline.
@@ -32,7 +36,7 @@ In another terminal:
 pnpm run dev
 ```
 
-Open `http://localhost:5173` and use **Detect devices**.
+Open `http://localhost:5173`, select **Actual network**, and use **Detect devices**.
 The service listens only on `127.0.0.1:4319`; Vite proxies discovery requests
 to it. The discovery integration is available through the development server,
 not `pnpm run preview`.

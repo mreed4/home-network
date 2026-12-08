@@ -1,5 +1,6 @@
 import { Moon, Network, Sun } from 'lucide-react'
 import { useThemeContext } from '../contexts/ThemeContext'
+import NetworkSelector from './NetworkSelector'
 
 function AppHeader() {
   const { isDarkMode, toggleTheme } = useThemeContext()
@@ -19,6 +20,7 @@ function AppHeader() {
           {isDarkMode ? <Sun size={16} /> : <Moon size={16} />}
           <span className="theme-toggle-label">{isDarkMode ? 'Light mode' : 'Dark mode'}</span>
         </button>
+        <NetworkSelector />
       </div>
     </header>
   )

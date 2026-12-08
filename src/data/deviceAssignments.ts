@@ -1,5 +1,6 @@
 import { isDeviceCategory } from './devices'
 import type { DeviceCategory } from './devices'
+import { dummyAssignments } from './dummyNetwork'
 
 export type DeviceAssignments = Record<string, string | null>
 export type DeviceCategories = Record<string, DeviceCategory>
@@ -97,6 +98,15 @@ export function saveDeviceAssignments(networkKey: string, assignments: DeviceAss
   return saveSetting(`actual:${networkKey}`, 'assignments', assignments)
 }
 
+export async function loadDummyAssignments(): Promise<DeviceAssignments> {
+  const saved = await loadSetting('current', 'assignments', validateAssignments)
+  return { ...dummyAssignments, ...saved }
+}
+
+export function saveDummyAssignments(_networkKey: string, assignments: DeviceAssignments): Promise<void> {
+  return saveSetting('current', 'assignments', assignments)
+}
+
 function validateCategories(value: unknown): DeviceCategories {
   if (value === undefined) return {}
   if (!isRecord(value)) throw new Error('Saved device types have an invalid format.')
@@ -114,4 +124,12 @@ export function loadDeviceCategories(networkKey: string): Promise<DeviceCategori
 
 export function saveDeviceCategories(networkKey: string, categories: DeviceCategories): Promise<void> {
   return saveSetting(`categories:${networkKey}`, 'device types', categories)
+}
+
+export function loadDummyCategories(): Promise<DeviceCategories> {
+  return loadSetting('dummy:categories', 'device types', validateCategories)
+}
+
+export function saveDummyCategories(_networkKey: string, categories: DeviceCategories): Promise<void> {
+  return saveSetting('dummy:categories', 'device types', categories)
 }

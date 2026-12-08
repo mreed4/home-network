@@ -8,17 +8,17 @@ type PeopleState = {
   canEdit: boolean
 }
 
-function initialPeople(): PeopleState {
+function initialPeople(key?: string, defaults: readonly Person[] = [household]): PeopleState {
   try {
-    return { people: loadPeople(), error: null, canEdit: true }
+    return { people: loadPeople(key, defaults), error: null, canEdit: true }
   } catch (error) {
     const detail = error instanceof Error ? error.message : 'An unexpected error occurred.'
-    return { people: [household], error: `Could not load saved people: ${detail}`, canEdit: false }
+    return { people: [...defaults], error: `Could not load saved people: ${detail}`, canEdit: false }
   }
 }
 
-function usePeople() {
-  const [state, setState] = useState(initialPeople)
+function usePeople(key?: string, defaults?: readonly Person[]) {
+  const [state, setState] = useState(() => initialPeople(key, defaults))
   const peopleRef = useRef(state.people)
 
   function addPerson(input: string): string | null {
@@ -35,7 +35,7 @@ function usePeople() {
         throw new Error('Could not generate a unique person ID. Please try again.')
       }
       const people = [...peopleRef.current, person]
-      savePeople(people)
+      savePeople(people, key)
       peopleRef.current = people
       setState({ people, error: null, canEdit: true })
       return null

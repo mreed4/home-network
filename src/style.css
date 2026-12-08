@@ -80,6 +80,89 @@ footer {
 .topbar-label {
   color: #a6b1aa;
 }
+.network-selector {
+  position: relative;
+}
+.network-selector-trigger {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid #e5ebe5;
+  border-radius: 30px;
+  padding: 8px 11px;
+  background: #fff;
+  color: #61776a;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.network-selector-trigger:hover {
+  background: #f5f8f5;
+}
+.network-selector-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #79ae87;
+}
+.network-options {
+  position: absolute;
+  z-index: 10;
+  right: 0;
+  top: calc(100% + 10px);
+  width: 238px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #e5ebe5;
+  border-radius: 13px;
+  box-shadow: 0 12px 30px rgba(32, 53, 45, 0.13);
+}
+.network-options-heading {
+  padding: 9px 10px 7px;
+  color: #9aa99e;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+}
+.network-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #72917d;
+  text-align: left;
+}
+.network-option:hover,
+.network-option.selected {
+  background: #f0f6f1;
+}
+.network-option-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 35px;
+  height: 35px;
+  border-radius: 9px;
+  background: #e5f0e7;
+  color: #648d70;
+}
+.network-option-text {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+}
+.network-option-text strong {
+  color: #405749;
+  font-size: 12px;
+}
+.network-option-text small {
+  color: #8b9b8f;
+  font-size: 10px;
+}
 .main {
   max-width: 1200px;
   margin: auto;
@@ -944,6 +1027,7 @@ footer > span:first-child {
 .theme-dark .breadcrumb span {
   color: #40536a;
 }
+.theme-dark .network-selector-trigger,
 .theme-dark .theme-toggle {
   background: #14273e;
   border-color: #2b4560;
@@ -951,6 +1035,33 @@ footer > span:first-child {
 }
 .theme-dark .theme-toggle:hover {
   background: #1b3550;
+}
+.theme-dark .network-selector-trigger:hover,
+.theme-dark .network-option:hover,
+.theme-dark .network-option.selected {
+  background: #1b3550;
+}
+.theme-dark .network-selector-dot {
+  background: #55b9e3;
+}
+.theme-dark .network-options {
+  background: #111f33;
+  border-color: #2a405a;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+.theme-dark .network-options-heading,
+.theme-dark .network-option-text small {
+  color: #91a6bb;
+}
+.theme-dark .network-option {
+  color: #9bcbed;
+}
+.theme-dark .network-option-icon {
+  background: #1c3b53;
+  color: #91c9e8;
+}
+.theme-dark .network-option-text strong {
+  color: #d9e6f2;
 }
 .theme-dark .theme-toggle:focus-visible,
 .theme-dark button:focus-visible,

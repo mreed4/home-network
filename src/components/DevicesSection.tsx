@@ -5,7 +5,7 @@ import { deviceGroups, isDeviceCategory, isLikelyRouter, statusLabels } from '..
 import type { Status } from '../data/devices'
 
 function DevicesSection() {
-  const { devices, people, assignments, assignDevice, canAssign, canSetCategory, setDeviceCategory, showRouter, toggleRouter } = useNetworkContext()
+  const { devices, people, assignments, assignDevice, canAssign, canSetCategory, setDeviceCategory, showRouter, toggleRouter, selectedNetwork } = useNetworkContext()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<'All' | Status>('All')
   const filteredDevices = devices.filter((device) => {
@@ -34,10 +34,10 @@ function DevicesSection() {
               onChange={(event) => setQuery(event.target.value)}
             />
           </div>
-          <button type="button" className="router-toggle" role="switch" aria-checked={showRouter} onClick={toggleRouter}>
+          {selectedNetwork === 'actual' && <button type="button" className="router-toggle" role="switch" aria-checked={showRouter} onClick={toggleRouter}>
             <span className="router-toggle-track" aria-hidden="true"><span /></span>
             Show likely router
-          </button>
+          </button>}
         </div>
       </div>
       <div className="device-panel">

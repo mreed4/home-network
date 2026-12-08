@@ -7,9 +7,9 @@ export const household: Person = { id: 'household', name: 'Household' }
 
 const storageKey = 'homefield-people'
 
-export function loadPeople(): Person[] {
-  const saved = localStorage.getItem(storageKey)
-  if (saved === null) return [household]
+export function loadPeople(key = storageKey, defaults: readonly Person[] = [household]): Person[] {
+  const saved = localStorage.getItem(key)
+  if (saved === null) return [...defaults]
   const value: unknown = JSON.parse(saved)
   if (!Array.isArray(value)) throw new Error('Saved people have an invalid format.')
   const ids = new Set<string>()
@@ -31,6 +31,6 @@ export function loadPeople(): Person[] {
   return result
 }
 
-export function savePeople(people: readonly Person[]): void {
-  localStorage.setItem(storageKey, JSON.stringify(people))
+export function savePeople(people: readonly Person[], key = storageKey): void {
+  localStorage.setItem(key, JSON.stringify(people))
 }
