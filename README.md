@@ -2,8 +2,9 @@
 
 A Vite and React dashboard for visualizing a home network. It currently uses
 fictional sample devices; it does not scan your network or connect to a router.
-Use the network selector to switch between the Dummy network and the empty
-Actual network view. No backend or live network integration is implemented.
+Use the network selector to switch between the Dummy network and the Actual
+network view, which shows the same dashboard with no network data. No backend
+or live network integration is implemented.
 Search and status filters operate on the sample data in `src/data/devices.ts`.
 The device list supports demo assignments to the sample people in `src/data/people.ts`;
 assignments are saved in IndexedDB in the current browser.

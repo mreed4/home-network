@@ -1,6 +1,10 @@
 import { CircleHelp, Wifi } from 'lucide-react'
+import { useNetworkContext } from '../contexts/NetworkContext'
 
 function NetworkIntro() {
+  const { selectedNetwork } = useNetworkContext()
+  const isDummy = selectedNetwork === 'dummy'
+
   return (
     <>
       <section className="intro">
@@ -11,13 +15,15 @@ function NetworkIntro() {
         </div>
         <div className="intro-badge">
           <span className="intro-badge-icon"><Wifi size={20} /></span>
-          <div><span>NETWORK</span><strong>Dummy network</strong></div>
+          <div><span>NETWORK</span><strong>{isDummy ? 'Dummy network' : 'Actual network'}</strong></div>
         </div>
       </section>
 
       <div className="demo-notice">
         <CircleHelp size={17} />
-        <p><strong>You’re exploring a demo.</strong> Devices and network details are examples, not live data.</p>
+        {isDummy
+          ? <p><strong>You’re exploring a demo.</strong> Devices and network details are examples, not live data.</p>
+          : <p><strong>No network is connected.</strong> Network details will appear here when an integration is added.</p>}
       </div>
     </>
   )

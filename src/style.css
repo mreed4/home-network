@@ -175,37 +175,6 @@ footer {
   color: #8b9b8f;
   font-size: 10px;
 }
-.actual-network-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 65px 24px;
-  background: #fff;
-  border: 1px solid #e8ede8;
-  border-radius: 14px;
-  box-shadow: 0 4px 18px rgba(44, 76, 51, 0.025);
-}
-.actual-network-icon {
-  display: grid;
-  place-items: center;
-  width: 54px;
-  height: 54px;
-  margin-bottom: 20px;
-  border-radius: 16px;
-  background: #e8f1ea;
-  color: #628c6e;
-}
-.actual-network-empty h1 {
-  font-size: 26px;
-  margin: 9px 0;
-}
-.actual-network-empty p {
-  max-width: 330px;
-  color: #8a9990;
-  font-size: 13px;
-  line-height: 1.6;
-}
 .main {
   max-width: 1200px;
   margin: auto;
@@ -516,6 +485,16 @@ h1 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 14px;
   margin-top: 18px;
+}
+.people-empty {
+  grid-column: 1 / -1;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e8ede8;
+  border-radius: 12px;
+  color: #87988b;
+  font-size: 13px;
+  text-align: center;
 }
 .person-card {
   display: flex;
@@ -1002,18 +981,6 @@ footer > span:first-child {
 .theme-dark .network-option-text small {
   color: #91a6bb;
 }
-.theme-dark .actual-network-empty {
-  background: #111f33;
-  border-color: #253951;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.14);
-}
-.theme-dark .actual-network-icon {
-  background: #1b3550;
-  color: #86c1e7;
-}
-.theme-dark .actual-network-empty p {
-  color: #9aadc2;
-}
 .theme-dark .theme-toggle:hover {
   background: #1b3550;
 }
@@ -1138,6 +1105,11 @@ footer > span:first-child {
   background: #111f33;
   border-color: #253951;
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.14);
+}
+.theme-dark .people-empty {
+  background: #111f33;
+  border-color: #253951;
+  color: #a0b3c7;
 }
 .theme-dark .person-avatar {
   background: #1b3550;

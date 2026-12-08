@@ -13,6 +13,7 @@ function PeopleSection() {
         </div>
       </div>
       <div className="people-grid">
+        {people.length === 0 && <div className="people-empty">No people have been added to this network.</div>}
         {people.map((person) => {
           const count = devices.filter((device) => assignments[device.id] === person.id).length
           return (

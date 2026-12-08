@@ -82,7 +82,11 @@ function DevicesSection() {
             </tbody>
           </table>
         </div>
-        {filteredDevices.length === 0 && <div className="empty-state">No devices match your search and filter.</div>}
+        {filteredDevices.length === 0 && (
+          <div className="empty-state">
+            {devices.length === 0 ? 'No devices available on this network.' : 'No devices match your search and filter.'}
+          </div>
+        )}
       </div>
     </section>
   )
