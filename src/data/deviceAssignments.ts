@@ -2,7 +2,6 @@ export type DeviceAssignments = Record<string, string | null>
 
 const databaseName = 'homefield'
 const objectStoreName = 'device-assignments'
-const assignmentsKey = 'current'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -23,43 +22,42 @@ function openDatabase(): Promise<IDBDatabase> {
         request.result.createObjectStore(objectStoreName)
       }
     }
-    request.onsuccess = () => resolve(request.result)
+    let blocked = false
+    request.onsuccess = () => {
+      if (blocked) request.result.close()
+      else resolve(request.result)
+    }
     request.onerror = () => reject(request.error ?? new Error('Could not open the database.'))
-    request.onblocked = () => reject(new Error('Opening the database was blocked.'))
+    request.onblocked = () => {
+      blocked = true
+      reject(new Error('Opening the database was blocked.'))
+    }
   })
 }
 
-function validateAssignments(
-  value: unknown,
-  defaults: DeviceAssignments,
-  validPersonIds: ReadonlySet<string>,
-): DeviceAssignments {
-  if (value === undefined) return { ...defaults }
+function validateAssignments(value: unknown): DeviceAssignments {
+  if (value === undefined) return {}
   if (!isRecord(value)) throw new Error('Saved assignments have an invalid format.')
 
-  const assignments = { ...defaults }
+  const entries: [string, string | null][] = []
   for (const [deviceId, personId] of Object.entries(value)) {
-    if (!Object.prototype.hasOwnProperty.call(defaults, deviceId)) continue
-    if (personId !== null && (typeof personId !== 'string' || !validPersonIds.has(personId))) {
-      throw new Error(`Saved assignment for ${deviceId} refers to an unknown person.`)
+    if (!deviceId || (personId !== null && (typeof personId !== 'string' || !personId))) {
+      throw new Error('Saved assignments contain an invalid entry.')
     }
-    assignments[deviceId] = personId
+    entries.push([deviceId, personId])
   }
-  return assignments
+  return Object.fromEntries(entries)
 }
 
-export async function loadDeviceAssignments(
-  defaults: DeviceAssignments,
-  validPersonIds: ReadonlySet<string>,
-): Promise<DeviceAssignments> {
+export async function loadDeviceAssignments(networkKey: string): Promise<DeviceAssignments> {
   const database = await openDatabase()
   try {
     return await new Promise((resolve, reject) => {
       const transaction = database.transaction(objectStoreName, 'readonly')
-      const request = transaction.objectStore(objectStoreName).get(assignmentsKey)
+      const request = transaction.objectStore(objectStoreName).get(`actual:${networkKey}`)
       request.onsuccess = () => {
         try {
-          resolve(validateAssignments(request.result, defaults, validPersonIds))
+          resolve(validateAssignments(request.result))
         } catch (error) {
           reject(error)
         }
@@ -72,12 +70,12 @@ export async function loadDeviceAssignments(
   }
 }
 
-export async function saveDeviceAssignments(assignments: DeviceAssignments): Promise<void> {
+export async function saveDeviceAssignments(networkKey: string, assignments: DeviceAssignments): Promise<void> {
   const database = await openDatabase()
   try {
     await new Promise<void>((resolve, reject) => {
       const transaction = database.transaction(objectStoreName, 'readwrite')
-      transaction.objectStore(objectStoreName).put(assignments, assignmentsKey)
+      transaction.objectStore(objectStoreName).put(assignments, `actual:${networkKey}`)
       transaction.oncomplete = () => resolve()
       transaction.onerror = () => reject(transaction.error ?? new Error('Could not save assignments.'))
       transaction.onabort = () => reject(transaction.error ?? new Error('Saving assignments was aborted.'))

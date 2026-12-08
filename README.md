@@ -1,15 +1,16 @@
 # Homefield
 
-A Vite and React dashboard for visualizing a home network. Use the network
-selector to switch between the fictional Dummy network and the Actual network.
+A Vite and React dashboard for visualizing a home network.
 The local discovery service scans only when requested; it does not connect to a
-router API. Search and status filters apply to the selected network.
-The dummy device list supports assignments to the sample people in
-`src/data/people.ts`; assignments are saved in IndexedDB in the current browser.
+router API. Search and status filters apply to discovered devices.
+Add people in the People section; Household is included by default. People are
+saved in localStorage in the current browser. Assign discovered devices to
+people or Household using the device list. Assignments are saved in IndexedDB
+separately for each detected network.
 Use the header toggle to switch between the default light theme and a blue-tinted
 dark theme. The theme preference is saved in localStorage in the current browser.
 Shared theme and network state are provided by the contexts in `src/contexts`;
-device filtering and the network menu's open state remain local to their components.
+device filtering and the add-person form remain local to their components.
 
 ## Getting started
 
@@ -24,7 +25,7 @@ In another terminal:
 pnpm run dev
 ```
 
-Open `http://localhost:5173`, select Actual network, and use **Detect devices**.
+Open `http://localhost:5173` and use **Detect devices**.
 The service listens only on `127.0.0.1:4319`; Vite proxies discovery requests
 to it. The discovery integration is available through the development server,
 not `pnpm run preview`.
@@ -36,10 +37,15 @@ sleeping devices, and unavailable neighbor entries can make results incomplete.
 Replied means a device responded during the last scan; Unknown means it appeared
 in the neighbor table but did not reply. Devices absent from a later scan of the
 same detected network are retained as Not seen, not assumed offline.
-Device names, categories, and connection types cannot be reliably determined by
-this method. Saved results are stored in IndexedDB and can be stale or belong to
-a previously scanned network; scan again to check the current network.
+The scanner also asks IPv4 DNS servers on the current network for reverse-DNS
+names. Names may be missing, stale, or different from a device's advertised
+name; mDNS and NetBIOS are not queried. Devices without a name show their IP
+address. Categories and connection types cannot be reliably determined by this
+method. Saved results are stored in IndexedDB and can be stale or belong to a
+previously scanned network; scan again to check the current network.
 Network identity is based on the interface and IPv4 range, so distinct networks
 using the same interface and range may be indistinguishable.
+Devices without a MAC address are identified by their IP address, which can
+change or be reused; their assignments may need to be updated after a scan.
 
 Run focused tests with `pnpm test tests/path-to-test`.

@@ -1,7 +1,18 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
 import { useNetworkContext } from '../contexts/NetworkContext'
 
 function PeopleSection() {
-  const { devices, people, assignments } = useNetworkContext()
+  const { devices, people, assignments, peopleError, canEditPeople, addPerson } = useNetworkContext()
+  const [name, setName] = useState('')
+  const [error, setError] = useState<string | null>(null)
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const result = addPerson(name)
+    setError(result)
+    if (!result) setName('')
+  }
 
   return (
     <section className="people-section" aria-labelledby="people-title">
@@ -12,8 +23,15 @@ function PeopleSection() {
           <p>See who each device belongs to and update assignments below.</p>
         </div>
       </div>
+      <form className="add-person-form" onSubmit={handleSubmit}>
+        <label htmlFor="person-name">Add a person</label>
+        <div className="add-person-controls">
+          <input id="person-name" value={name} onChange={(event) => setName(event.target.value)} placeholder="Name" maxLength={80} disabled={!canEditPeople} aria-describedby={error ? 'person-error' : undefined} />
+          <button type="submit" disabled={!canEditPeople}>Add person</button>
+        </div>
+      </form>
+      {(peopleError || error) && <p className="storage-notice" id="person-error" role="alert">{peopleError || error}</p>}
       <div className="people-grid">
-        {people.length === 0 && <div className="people-empty">No people have been added to this network.</div>}
         {people.map((person) => {
           const count = devices.filter((device) => assignments[device.id] === person.id).length
           return (

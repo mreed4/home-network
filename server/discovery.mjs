@@ -1,5 +1,7 @@
 import { execFile } from 'node:child_process'
 import { createSocket } from 'node:dgram'
+import { getServers } from 'node:dns'
+import { Resolver } from 'node:dns/promises'
 import { networkInterfaces, platform } from 'node:os'
 import { promisify } from 'node:util'
 
@@ -119,10 +121,27 @@ async function ping(address, system) {
   }
 }
 
+export async function resolveHostname(address, servers, createResolver = () => new Resolver({ timeout: 1500, tries: 1 })) {
+  const resolver = createResolver()
+  resolver.setServers(servers)
+  let names
+  try {
+    names = await resolver.reverse(address)
+  } catch (error) {
+    if (error.code === 'ENOTFOUND' || error.code === 'ENODATA') return null
+    throw error
+  }
+  return names
+    .map((name) => name.replace(/\.$/, '').trim())
+    .find((name) => name.length > 0 && name.length <= 253 && !/[\x00-\x1f\x7f]/.test(name)) ?? null
+}
+
 export async function discoverDevices({
   getInterface = currentInterface,
   probe = ping,
   getNeighbors = readNeighbors,
+  getDnsServers = getServers,
+  lookupHostname = resolveHostname,
   system = platform(),
   now = () => new Date(),
 } = {}) {
@@ -155,9 +174,32 @@ export async function discoverDevices({
     if (!found.has(key) || responded) found.set(key, { ip, mac, responded })
   }
 
+  const addresses = [...found.values()]
+  const localDnsServers = getDnsServers().filter((server) => hosts.includes(server))
+  let nameLookupWarning = null
+  if (localDnsServers.length === 0) {
+    nameLookupWarning = 'No DNS server on the current IPv4 network is configured; device names could not be looked up.'
+  } else {
+    let nextName = 0
+    let lookupFailed = false
+    await Promise.all(Array.from({ length: Math.min(20, addresses.length) }, async () => {
+      while (nextName < addresses.length) {
+        const device = addresses[nextName++]
+        try {
+          device.hostname = await lookupHostname(device.ip, localDnsServers)
+        } catch (error) {
+          lookupFailed = true
+          console.warn('Device name lookup failed:', error instanceof Error ? error.message : String(error))
+        }
+      }
+    }))
+    if (lookupFailed) nameLookupWarning = 'Some device names could not be looked up. Check the local DNS server.'
+  }
+
   return {
     networkKey: `${current.name}|${hosts[0]}/${current.prefix}`,
     scannedAt: now().toISOString(),
-    addresses: [...found.values()],
+    nameLookupWarning,
+    addresses: addresses.map((device) => ({ ...device, hostname: device.hostname ?? null })),
   }
 }

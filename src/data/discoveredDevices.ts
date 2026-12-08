@@ -2,6 +2,7 @@ export type DiscoveredDevice = {
   id: string
   ip: string
   mac: string | null
+  hostname: string | null
   status: 'Online' | 'Unknown' | 'Not seen'
   lastSeen: string | null
 }
@@ -9,13 +10,15 @@ export type DiscoveredDevice = {
 export type DiscoverySnapshot = {
   networkKey: string
   scannedAt: string
+  nameLookupWarning: string | null
   devices: DiscoveredDevice[]
 }
 
 export type ScanResult = {
   networkKey: string
   scannedAt: string
-  addresses: { ip: string; mac: string | null; responded: boolean }[]
+  nameLookupWarning: string | null
+  addresses: { ip: string; mac: string | null; responded: boolean; hostname: string | null }[]
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -35,53 +38,69 @@ function isMac(value: unknown): value is string | null {
   return value === null || (typeof value === 'string' && /^(?:[0-9a-f]{2}:){5}[0-9a-f]{2}$/.test(value))
 }
 
+function isOptionalText(value: unknown, maxLength: number): value is string | null | undefined {
+  return value === undefined || value === null ||
+    (typeof value === 'string' && value.trim().length > 0 && value.length <= maxLength && !/[\x00-\x1f\x7f]/.test(value))
+}
+
 export function parseScanResult(value: unknown): ScanResult {
   if (!isRecord(value) || typeof value.networkKey !== 'string' || value.networkKey.length === 0 ||
-    !isDate(value.scannedAt) || !Array.isArray(value.addresses)) {
+    !isDate(value.scannedAt) || !isOptionalText(value.nameLookupWarning, 500) || !Array.isArray(value.addresses)) {
     throw new Error('The discovery service returned invalid scan results.')
   }
   const addresses: ScanResult['addresses'] = value.addresses.map((entry: unknown) => {
-    if (!isRecord(entry) || !isIp(entry.ip) || !isMac(entry.mac) || typeof entry.responded !== 'boolean') {
+    if (!isRecord(entry) || !isIp(entry.ip) || !isMac(entry.mac) || typeof entry.responded !== 'boolean' ||
+      !isOptionalText(entry.hostname, 253)) {
       throw new Error('The discovery service returned an invalid device.')
     }
-    return { ip: entry.ip, mac: entry.mac, responded: entry.responded }
+    return { ip: entry.ip, mac: entry.mac, responded: entry.responded, hostname: entry.hostname ?? null }
   })
   const keys = new Set(addresses.map((entry) => entry.mac ?? entry.ip))
   if (addresses.length > 254 || keys.size !== addresses.length) {
     throw new Error('The discovery service returned duplicate or too many devices.')
   }
-  return { networkKey: value.networkKey, scannedAt: value.scannedAt, addresses }
+  return { networkKey: value.networkKey, scannedAt: value.scannedAt, nameLookupWarning: value.nameLookupWarning ?? null, addresses }
 }
 
 function parseSnapshot(value: unknown): DiscoverySnapshot {
   if (!isRecord(value) || typeof value.networkKey !== 'string' || value.networkKey.length === 0 ||
-    !isDate(value.scannedAt) || !Array.isArray(value.devices)) {
+    !isDate(value.scannedAt) || !isOptionalText(value.nameLookupWarning, 500) || !Array.isArray(value.devices)) {
     throw new Error('Saved network data has an invalid format.')
   }
   const devices: DiscoveredDevice[] = value.devices.map((entry: unknown) => {
     if (!isRecord(entry) || typeof entry.id !== 'string' || !isIp(entry.ip) || !isMac(entry.mac) ||
+      !isOptionalText(entry.hostname, 253) ||
       (entry.status !== 'Online' && entry.status !== 'Unknown' && entry.status !== 'Not seen') ||
       (entry.lastSeen !== null && !isDate(entry.lastSeen))) {
       throw new Error('Saved network data contains an invalid device.')
     }
-    return { id: entry.id, ip: entry.ip, mac: entry.mac, status: entry.status, lastSeen: entry.lastSeen }
+    return { id: entry.id, ip: entry.ip, mac: entry.mac, hostname: entry.hostname ?? null, status: entry.status, lastSeen: entry.lastSeen }
   })
-  return { networkKey: value.networkKey, scannedAt: value.scannedAt, devices }
+  return { networkKey: value.networkKey, scannedAt: value.scannedAt, nameLookupWarning: value.nameLookupWarning ?? null, devices }
 }
 
 export function mergeScan(previous: DiscoverySnapshot | null, scan: ScanResult): DiscoverySnapshot {
   const remaining = [...(previous?.networkKey === scan.networkKey ? previous.devices : [])]
   const devices: DiscoveredDevice[] = []
+  const usedIds = new Set(remaining.map((device) => device.id))
   for (const entry of scan.addresses) {
     const index = remaining.findIndex((device) =>
       (entry.mac !== null && device.mac === entry.mac) ||
       (device.ip === entry.ip && device.mac === null),
     )
     const old = index === -1 ? undefined : remaining.splice(index, 1)[0]
+    let id = old?.id ?? (entry.mac ? `mac:${entry.mac}` : `ip:${entry.ip}`)
+    if (!old) {
+      const base = id
+      let suffix = 2
+      while (usedIds.has(id)) id = `${base}:${suffix++}`
+    }
+    usedIds.add(id)
     devices.push({
-      id: entry.mac ? `mac:${entry.mac}` : old?.id ?? `ip:${entry.ip}`,
+      id,
       ip: entry.ip,
       mac: entry.mac ?? old?.mac ?? null,
+      hostname: entry.hostname ?? old?.hostname ?? null,
       status: entry.responded ? 'Online' : 'Unknown',
       lastSeen: entry.responded ? scan.scannedAt : old?.lastSeen ?? null,
     })
@@ -89,6 +108,7 @@ export function mergeScan(previous: DiscoverySnapshot | null, scan: ScanResult):
   return {
     networkKey: scan.networkKey,
     scannedAt: scan.scannedAt,
+    nameLookupWarning: scan.nameLookupWarning,
     devices: [...devices, ...remaining.map((device) => ({ ...device, status: 'Not seen' as const }))],
   }
 }

@@ -2,8 +2,7 @@ import { CircleHelp, Wifi } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
 
 function NetworkIntro() {
-  const { selectedNetwork, discovery } = useNetworkContext()
-  const isDummy = selectedNetwork === 'dummy'
+  const { discovery } = useNetworkContext()
 
   return (
     <>
@@ -15,25 +14,24 @@ function NetworkIntro() {
         </div>
         <div className="intro-badge">
           <span className="intro-badge-icon"><Wifi size={20} /></span>
-          <div><span>NETWORK</span><strong>{isDummy ? 'Dummy network' : 'Actual network'}</strong></div>
+          <div><span>NETWORK</span><strong>Your network</strong></div>
         </div>
       </section>
 
-      <div className="demo-notice">
+      <div className="scan-notice">
         <CircleHelp size={17} />
-        {isDummy
-          ? <p><strong>You’re exploring a demo.</strong> Devices and network details are examples, not live data.</p>
-          : <p><strong>{discovery.snapshot ? 'Showing the last scan.' : 'No scan yet.'}</strong> Results may be incomplete, out of date, or from a different network; scan to check the current network.</p>}
+        <p><strong>{discovery.snapshot ? 'Showing the last scan.' : 'No scan yet.'}</strong> Results may be incomplete, out of date, or from a different network; scan to check the current network.</p>
       </div>
-      {!isDummy && (
-        <div className="discovery-controls">
+      <div className="discovery-controls">
           <button type="button" className="discovery-button" disabled={discovery.loading || discovery.scanning || !discovery.canScan} onClick={discovery.scan}>
             {discovery.loading ? 'Loading saved devices...' : discovery.scanning ? 'Detecting devices...' : 'Detect devices'}
           </button>
           <span role="status">{discovery.scanning ? 'Scanning the current network...' : discovery.snapshot ? `Last scanned ${new Date(discovery.snapshot.scannedAt).toLocaleString()}` : 'Scans only run when requested.'}</span>
-        </div>
+      </div>
+      {discovery.error && <p className="storage-notice discovery-error" role="alert">{discovery.error}</p>}
+      {discovery.snapshot?.nameLookupWarning && (
+        <p className="storage-notice discovery-error" role="status">{discovery.snapshot.nameLookupWarning}</p>
       )}
-      {!isDummy && discovery.error && <p className="storage-notice discovery-error" role="alert">{discovery.error}</p>}
     </>
   )
 }
