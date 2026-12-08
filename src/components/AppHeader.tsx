@@ -1,11 +1,15 @@
 import { Moon, Network, Sun } from 'lucide-react'
+import NetworkSelector from './NetworkSelector'
+import type { NetworkSelection } from './NetworkSelector'
 
 type AppHeaderProps = {
   isDarkMode: boolean
   onToggleDarkMode: () => void
+  selectedNetwork: NetworkSelection
+  onSelectNetwork: (network: NetworkSelection) => void
 }
 
-function AppHeader({ isDarkMode, onToggleDarkMode }: AppHeaderProps) {
+function AppHeader({ isDarkMode, onToggleDarkMode, selectedNetwork, onSelectNetwork }: AppHeaderProps) {
   return (
     <header className="topbar">
       <div className="brand"><span className="brand-mark"><Network size={20} strokeWidth={2.2} /></span><span>homefield<span className="brand-period">.</span></span></div>
@@ -21,7 +25,7 @@ function AppHeader({ isDarkMode, onToggleDarkMode }: AppHeaderProps) {
           {isDarkMode ? <Sun size={16} /> : <Moon size={16} />}
           <span className="theme-toggle-label">{isDarkMode ? 'Light mode' : 'Dark mode'}</span>
         </button>
-        <span className="sample-pill"><span /> Sample workspace</span>
+        <NetworkSelector selected={selectedNetwork} onSelect={onSelectNetwork} />
       </div>
     </header>
   )

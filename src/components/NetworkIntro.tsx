@@ -11,7 +11,7 @@ function NetworkIntro() {
         </div>
         <div className="intro-badge">
           <span className="intro-badge-icon"><Wifi size={20} /></span>
-          <div><span>NETWORK</span><strong>My home network</strong></div>
+          <div><span>NETWORK</span><strong>Dummy network</strong></div>
         </div>
       </section>
 
