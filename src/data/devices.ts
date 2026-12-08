@@ -35,4 +35,5 @@ export type Device = {
   ip: string
   status: Status
   icon: LucideIcon
+  isNew: boolean
 }

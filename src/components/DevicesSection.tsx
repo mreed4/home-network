@@ -61,14 +61,17 @@ function DevicesSection() {
           <table>
             <thead><tr><th>DEVICE</th><th>IP ADDRESS</th><th>TYPE</th><th>PERSON</th><th>STATUS</th></tr></thead>
             <tbody>
-              {filteredDevices.map(({ id, name, description, ip, category, status, icon: Icon }) => (
+              {filteredDevices.map(({ id, name, description, ip, category, status, isNew, icon: Icon }) => (
                 <tr key={id}>
                   <td>
                     <div className="device-name">
                       <span className="device-icon"><Icon size={19} /></span>
                       <span>
-                        <strong>{name}</strong>
-                        {isLikelyRouter(ip) && <span className="router-badge">Likely router</span>}
+                        <span className="device-name-heading">
+                          <strong>{name}</strong>
+                          {isLikelyRouter(ip) && <span className="device-badge">Likely router</span>}
+                          {isNew && <span className="device-badge">New</span>}
+                        </span>
                         <small>{description}</small>
                       </span>
                     </div>

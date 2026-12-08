@@ -5,6 +5,7 @@ export type DiscoveredDevice = {
   hostname: string | null
   status: 'Online' | 'Unknown' | 'Not seen'
   lastSeen: string | null
+  isNew: boolean
 }
 
 export type DiscoverySnapshot = {
@@ -71,10 +72,11 @@ function parseSnapshot(value: unknown): DiscoverySnapshot {
     if (!isRecord(entry) || typeof entry.id !== 'string' || !isIp(entry.ip) || !isMac(entry.mac) ||
       !isOptionalText(entry.hostname, 253) ||
       (entry.status !== 'Online' && entry.status !== 'Unknown' && entry.status !== 'Not seen') ||
-      (entry.lastSeen !== null && !isDate(entry.lastSeen))) {
+      (entry.lastSeen !== null && !isDate(entry.lastSeen)) ||
+      (entry.isNew !== undefined && typeof entry.isNew !== 'boolean')) {
       throw new Error('Saved network data contains an invalid device.')
     }
-    return { id: entry.id, ip: entry.ip, mac: entry.mac, hostname: entry.hostname ?? null, status: entry.status, lastSeen: entry.lastSeen }
+    return { id: entry.id, ip: entry.ip, mac: entry.mac, hostname: entry.hostname ?? null, status: entry.status, lastSeen: entry.lastSeen, isNew: entry.isNew ?? false }
   })
   return { networkKey: value.networkKey, scannedAt: value.scannedAt, nameLookupWarning: value.nameLookupWarning ?? null, devices }
 }
@@ -103,13 +105,14 @@ export function mergeScan(previous: DiscoverySnapshot | null, scan: ScanResult):
       hostname: entry.hostname ?? old?.hostname ?? null,
       status: entry.responded ? 'Online' : 'Unknown',
       lastSeen: entry.responded ? scan.scannedAt : old?.lastSeen ?? null,
+      isNew: !old,
     })
   }
   return {
     networkKey: scan.networkKey,
     scannedAt: scan.scannedAt,
     nameLookupWarning: scan.nameLookupWarning,
-    devices: [...devices, ...remaining.map((device) => ({ ...device, status: 'Not seen' as const }))],
+    devices: [...devices, ...remaining.map((device) => ({ ...device, status: 'Not seen' as const, isNew: false }))],
   }
 }
 
@@ -130,12 +133,12 @@ function openDatabase(): Promise<IDBDatabase> {
   })
 }
 
-export async function loadDiscovery(): Promise<DiscoverySnapshot | null> {
+async function loadSnapshot(key: string): Promise<DiscoverySnapshot | null> {
   const database = await openDatabase()
   try {
     return await new Promise((resolve, reject) => {
       const transaction = database.transaction('scans', 'readonly')
-      const request = transaction.objectStore('scans').get('latest')
+      const request = transaction.objectStore('scans').get(key)
       request.onsuccess = () => {
         try {
           resolve(request.result === undefined ? null : parseSnapshot(request.result))
@@ -151,12 +154,29 @@ export async function loadDiscovery(): Promise<DiscoverySnapshot | null> {
   }
 }
 
-export async function saveDiscovery(snapshot: DiscoverySnapshot): Promise<void> {
+export function loadDiscovery(): Promise<DiscoverySnapshot | null> {
+  return loadSnapshot('latest')
+}
+
+export async function loadDiscoveryForNetwork(networkKey: string): Promise<DiscoverySnapshot | null> {
+  const snapshot = await loadSnapshot(`network:${networkKey}`)
+  if (snapshot && snapshot.networkKey !== networkKey) {
+    throw new Error('Saved network data belongs to a different network.')
+  }
+  return snapshot
+}
+
+export async function saveDiscovery(snapshot: DiscoverySnapshot, previous: DiscoverySnapshot | null = null): Promise<void> {
   const database = await openDatabase()
   try {
     await new Promise<void>((resolve, reject) => {
       const transaction = database.transaction('scans', 'readwrite')
-      transaction.objectStore('scans').put(snapshot, 'latest')
+      const store = transaction.objectStore('scans')
+      if (previous && previous.networkKey !== snapshot.networkKey) {
+        store.put(previous, `network:${previous.networkKey}`)
+      }
+      store.put(snapshot, `network:${snapshot.networkKey}`)
+      store.put(snapshot, 'latest')
       transaction.oncomplete = () => resolve()
       transaction.onerror = () => reject(transaction.error ?? new Error('Could not save network data.'))
       transaction.onabort = () => reject(transaction.error ?? new Error('Saving network data was aborted.'))

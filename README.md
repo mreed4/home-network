@@ -41,6 +41,12 @@ The scanner uses the current default IPv4 route, probes up to 254 usable
 addresses, and reads the local neighbor table. Windows and macOS require `ping`
 and `arp`; Linux requires `ping` and `ip` (iproute2). Firewalls, client isolation,
 sleeping devices, and unavailable neighbor entries can make results incomplete.
+Scans retain previously discovered devices and their assignments and types.
+Scan histories are stored separately per detected network and restored when
+that network is scanned again. If saving fails, the previous results remain
+visible and an error is shown.
+Newly discovered devices, including those in the first scan, are marked **New**
+until the next successful scan; the badge also survives a page reload.
 Online means a device responded during the last scan; Unknown means it appeared
 in the neighbor table but did not reply. Devices absent from a later scan of the
 same detected network are retained and labeled Offline. This means they were not

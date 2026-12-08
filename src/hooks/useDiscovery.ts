@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { loadDiscovery, mergeScan, parseScanResult, saveDiscovery } from '../data/discoveredDevices'
+import { loadDiscovery, loadDiscoveryForNetwork, mergeScan, parseScanResult, saveDiscovery } from '../data/discoveredDevices'
 import type { DiscoverySnapshot } from '../data/discoveredDevices'
 
 function message(error: unknown): string {
@@ -49,13 +49,22 @@ function useDiscovery() {
         throw new Error(detail)
       }
       const result = parseScanResult(await response.json())
-      const updated = mergeScan(snapshot, result)
-      setSnapshot(updated)
-      try {
-        await saveDiscovery(updated)
-      } catch (cause) {
-        setError(`Scan completed, but results could not be saved: ${message(cause)}`)
+      let previous = snapshot
+      if (snapshot?.networkKey !== result.networkKey) {
+        try {
+          previous = await loadDiscoveryForNetwork(result.networkKey)
+        } catch (cause) {
+          throw new Error(`Could not load saved devices for this network: ${message(cause)}`)
+        }
       }
+      const updated = mergeScan(previous, result)
+      try {
+        await saveDiscovery(updated, snapshot)
+      } catch (cause) {
+        setError(`Scan completed, but results could not be saved. Previous results are still shown: ${message(cause)}`)
+        return
+      }
+      setSnapshot(updated)
     } catch (cause) {
       const detail = cause instanceof TypeError
         ? 'Could not reach the discovery service. Start it with pnpm run server.'

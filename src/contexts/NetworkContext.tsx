@@ -51,6 +51,7 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
       ip: device.ip,
       status: device.status,
       icon: group.icon,
+      isNew: device.isNew,
     }
   })
 

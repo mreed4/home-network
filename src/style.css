@@ -656,9 +656,13 @@ tbody tr:first-child td {
   color: #405749;
   font-size: 12px;
 }
-.router-badge {
+.device-name-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.device-badge {
   display: inline-block;
-  margin-top: 5px;
   padding: 3px 7px;
   border-radius: 20px;
   background: #e8f1e8;
@@ -1163,7 +1167,7 @@ footer > span:first-child {
 .theme-dark .device-name strong {
   color: #d9e6f2;
 }
-.theme-dark .router-badge {
+.theme-dark .device-badge {
   background: #1b3550;
   color: #9bcbed;
 }
