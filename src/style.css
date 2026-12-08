@@ -629,15 +629,6 @@ tbody tr:first-child td {
   color: #899a8d;
   font-variant-numeric: tabular-nums;
 }
-.connection {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-}
-.connection svg {
-  color: #a0b1a3;
-}
 .person-select {
   max-width: 145px;
   border: 1px solid #e5ebe5;
@@ -1122,9 +1113,6 @@ footer > span:first-child {
   background: #132239;
   border-color: #2a405a;
   color: #d9e6f2;
-}
-.theme-dark .connection svg {
-  color: #91aec6;
 }
 .theme-dark .status.online {
   background: #173542;

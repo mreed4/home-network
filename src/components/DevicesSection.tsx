@@ -1,16 +1,17 @@
 import { useState } from 'react'
-import { Network, Search, Wifi } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
+import { deviceGroups, isDeviceCategory } from '../data/devices'
 import type { Status } from '../data/devices'
 
 function DevicesSection() {
-  const { devices, people, assignments, assignDevice, canAssign } = useNetworkContext()
+  const { devices, people, assignments, assignDevice, canAssign, canSetCategory, setDeviceCategory } = useNetworkContext()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<'All' | Status>('All')
   const filteredDevices = devices.filter((device) => {
     const matchesStatus = filter === 'All' || device.status === filter
     const assignedPerson = people.find((person) => person.id === assignments[device.id])?.name ?? 'unassigned'
-    const text = `${device.name} ${device.description} ${device.category} ${device.ip} ${device.connection} ${assignedPerson}`.toLowerCase()
+    const text = `${device.name} ${device.description} ${device.category} ${device.ip} ${assignedPerson}`.toLowerCase()
     return matchesStatus && text.includes(query.trim().toLowerCase())
   })
 
@@ -52,9 +53,9 @@ function DevicesSection() {
         </div>
         <div className="table-scroll">
           <table>
-            <thead><tr><th>DEVICE</th><th>IP ADDRESS</th><th>CONNECTION</th><th>PERSON</th><th>STATUS</th></tr></thead>
+            <thead><tr><th>DEVICE</th><th>IP ADDRESS</th><th>TYPE</th><th>PERSON</th><th>STATUS</th></tr></thead>
             <tbody>
-              {filteredDevices.map(({ id, name, description, ip, connection, status, icon: Icon }) => (
+              {filteredDevices.map(({ id, name, description, ip, category, status, icon: Icon }) => (
                 <tr key={id}>
                   <td>
                     <div className="device-name">
@@ -63,7 +64,22 @@ function DevicesSection() {
                     </div>
                   </td>
                   <td className="ip-address">{ip}</td>
-                  <td><span className="connection">{connection === 'Wi-Fi' ? <Wifi size={15} /> : connection === 'Ethernet' ? <Network size={15} /> : null}{connection}</span></td>
+                  <td>
+                    <label className="sr-only" htmlFor={`type-${id}`}>Device type for {name}</label>
+                    <select
+                      id={`type-${id}`}
+                      className="person-select"
+                      value={category}
+                      disabled={!canSetCategory}
+                      onChange={(event) => {
+                        const value = event.currentTarget.value
+                        if (!isDeviceCategory(value)) throw new Error(`Unknown device type: ${value}`)
+                        setDeviceCategory(id, value)
+                      }}
+                    >
+                      {deviceGroups.map((group) => <option value={group.name} key={group.name}>{group.name}</option>)}
+                    </select>
+                  </td>
                   <td>
                     <label className="sr-only" htmlFor={`person-${id}`}>Assign {name} to a person</label>
                     <select

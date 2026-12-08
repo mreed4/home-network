@@ -1,10 +1,11 @@
 import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
-import { Network } from 'lucide-react'
 import type { DeviceAssignments } from '../data/deviceAssignments'
-import type { Device } from '../data/devices'
+import { deviceGroups } from '../data/devices'
+import type { Device, DeviceCategory } from '../data/devices'
 import type { Person } from '../data/people'
 import useDeviceAssignments from '../hooks/useDeviceAssignments'
+import useDeviceCategories from '../hooks/useDeviceCategories'
 import useDiscovery from '../hooks/useDiscovery'
 import usePeople from '../hooks/usePeople'
 
@@ -20,6 +21,11 @@ export type NetworkContextValue = {
   canRetryAssignments: boolean
   retryAssignments: () => void
   assignDevice: (deviceId: string, personId: string | null) => void
+  canSetCategory: boolean
+  setDeviceCategory: (deviceId: string, category: DeviceCategory) => void
+  categoryError: string | null
+  canRetryCategories: boolean
+  retryCategories: () => void
   discovery: ReturnType<typeof useDiscovery>
 }
 
@@ -29,21 +35,27 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
   const discovery = useDiscovery()
   const { people, peopleError, canEditPeople, addPerson } = usePeople()
   const { assignments, canAssign, storageError, assignDevice, canRetryAssignments, retryAssignments } = useDeviceAssignments(discovery.snapshot?.networkKey ?? null)
-  const devices: Device[] = (discovery.snapshot?.devices ?? []).map((device) => ({
-    id: device.id,
-    name: device.hostname ?? device.ip,
-    description: device.mac ? `MAC ${device.mac}` : 'Discovered device',
-    category: 'Other',
-    ip: device.ip,
-    connection: 'Unknown',
-    status: device.status,
-    icon: Network,
-  }))
+  const { categories, canSetCategory, setDeviceCategory, categoryError, canRetryCategories, retryCategories } = useDeviceCategories(discovery.snapshot?.networkKey ?? null)
+  const devices: Device[] = (discovery.snapshot?.devices ?? []).map((device) => {
+    const category = categories[device.id] ?? 'Other'
+    const group = deviceGroups.find((item) => item.name === category)
+    if (!group) throw new Error(`Unknown device type: ${category}`)
+    return {
+      id: device.id,
+      name: device.hostname ?? device.ip,
+      description: device.mac ? `MAC ${device.mac}` : 'Discovered device',
+      category,
+      ip: device.ip,
+      status: device.status,
+      icon: group.icon,
+    }
+  })
 
   return (
     <NetworkContext.Provider value={{
       devices, people, peopleError, canEditPeople, addPerson, assignments,
-      canAssign: canAssign && canEditPeople, storageError, assignDevice, canRetryAssignments, retryAssignments, discovery,
+      canAssign: canAssign && canEditPeople, storageError, assignDevice, canRetryAssignments, retryAssignments,
+      canSetCategory, setDeviceCategory, categoryError, canRetryCategories, retryCategories, discovery,
     }}>
       {children}
     </NetworkContext.Provider>

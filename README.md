@@ -5,8 +5,10 @@ The local discovery service scans only when requested; it does not connect to a
 router API. Search and status filters apply to discovered devices.
 Add people in the People section; Household is included by default. People are
 saved in localStorage in the current browser. Assign discovered devices to
-people or Household using the device list. Assignments are saved in IndexedDB
-separately for each detected network.
+people or Household using the device list. Devices start as Other; use the type
+selector to categorize them. Assignments and device types are saved in IndexedDB
+separately for each detected network. The network map shows only types with
+devices, including devices retained as Not seen.
 Use the header toggle to switch between the default light theme and a blue-tinted
 dark theme. The theme preference is saved in localStorage in the current browser.
 Shared theme and network state are provided by the contexts in `src/contexts`;
@@ -40,12 +42,12 @@ same detected network are retained as Not seen, not assumed offline.
 The scanner also asks IPv4 DNS servers on the current network for reverse-DNS
 names. Names may be missing, stale, or different from a device's advertised
 name; mDNS and NetBIOS are not queried. Devices without a name show their IP
-address. Categories and connection types cannot be reliably determined by this
-method. Saved results are stored in IndexedDB and can be stale or belong to a
+address. The scanner cannot reliably determine device types. Saved results are
+stored in IndexedDB and can be stale or belong to a
 previously scanned network; scan again to check the current network.
 Network identity is based on the interface and IPv4 range, so distinct networks
 using the same interface and range may be indistinguishable.
 Devices without a MAC address are identified by their IP address, which can
-change or be reused; their assignments may need to be updated after a scan.
+change or be reused; their assignments and types may need to be updated after a scan.
 
 Run focused tests with `pnpm test tests/path-to-test`.

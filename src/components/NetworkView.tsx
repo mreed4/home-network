@@ -6,7 +6,7 @@ import OverviewGrid from './OverviewGrid'
 import PeopleSection from './PeopleSection'
 
 function NetworkView() {
-  const { storageError, canRetryAssignments, retryAssignments } = useNetworkContext()
+  const { storageError, canRetryAssignments, retryAssignments, categoryError, canRetryCategories, retryCategories } = useNetworkContext()
   return (
     <>
       <NetworkIntro />
@@ -16,6 +16,11 @@ function NetworkView() {
       {storageError && (
         <div className="storage-notice" role="alert">
           {storageError} {canRetryAssignments && <button type="button" onClick={retryAssignments}>Retry saving assignments</button>}
+        </div>
+      )}
+      {categoryError && (
+        <div className="storage-notice" role="alert">
+          {categoryError} {canRetryCategories && <button type="button" onClick={retryCategories}>Retry saving device types</button>}
         </div>
       )}
       <DevicesSection />

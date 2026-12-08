@@ -1,4 +1,8 @@
+import { isDeviceCategory } from './devices'
+import type { DeviceCategory } from './devices'
+
 export type DeviceAssignments = Record<string, string | null>
+export type DeviceCategories = Record<string, DeviceCategory>
 
 const databaseName = 'homefield'
 const objectStoreName = 'device-assignments'
@@ -49,38 +53,65 @@ function validateAssignments(value: unknown): DeviceAssignments {
   return Object.fromEntries(entries)
 }
 
-export async function loadDeviceAssignments(networkKey: string): Promise<DeviceAssignments> {
+async function loadSetting<T>(key: string, label: string, validate: (value: unknown) => T): Promise<T> {
   const database = await openDatabase()
   try {
     return await new Promise((resolve, reject) => {
       const transaction = database.transaction(objectStoreName, 'readonly')
-      const request = transaction.objectStore(objectStoreName).get(`actual:${networkKey}`)
+      const request = transaction.objectStore(objectStoreName).get(key)
       request.onsuccess = () => {
         try {
-          resolve(validateAssignments(request.result))
+          resolve(validate(request.result))
         } catch (error) {
           reject(error)
         }
       }
-      request.onerror = () => reject(request.error ?? new Error('Could not read saved assignments.'))
-      transaction.onabort = () => reject(transaction.error ?? new Error('Reading saved assignments was aborted.'))
+      request.onerror = () => reject(request.error ?? new Error(`Could not read saved ${label}.`))
+      transaction.onabort = () => reject(transaction.error ?? new Error(`Reading saved ${label} was aborted.`))
     })
   } finally {
     database.close()
   }
 }
 
-export async function saveDeviceAssignments(networkKey: string, assignments: DeviceAssignments): Promise<void> {
+async function saveSetting(key: string, label: string, values: DeviceAssignments): Promise<void> {
   const database = await openDatabase()
   try {
     await new Promise<void>((resolve, reject) => {
       const transaction = database.transaction(objectStoreName, 'readwrite')
-      transaction.objectStore(objectStoreName).put(assignments, `actual:${networkKey}`)
+      transaction.objectStore(objectStoreName).put(values, key)
       transaction.oncomplete = () => resolve()
-      transaction.onerror = () => reject(transaction.error ?? new Error('Could not save assignments.'))
-      transaction.onabort = () => reject(transaction.error ?? new Error('Saving assignments was aborted.'))
+      transaction.onerror = () => reject(transaction.error ?? new Error(`Could not save ${label}.`))
+      transaction.onabort = () => reject(transaction.error ?? new Error(`Saving ${label} was aborted.`))
     })
   } finally {
     database.close()
   }
+}
+
+export function loadDeviceAssignments(networkKey: string): Promise<DeviceAssignments> {
+  return loadSetting(`actual:${networkKey}`, 'assignments', validateAssignments)
+}
+
+export function saveDeviceAssignments(networkKey: string, assignments: DeviceAssignments): Promise<void> {
+  return saveSetting(`actual:${networkKey}`, 'assignments', assignments)
+}
+
+function validateCategories(value: unknown): DeviceCategories {
+  if (value === undefined) return {}
+  if (!isRecord(value)) throw new Error('Saved device types have an invalid format.')
+  const entries: [string, DeviceCategory][] = []
+  for (const [deviceId, category] of Object.entries(value)) {
+    if (!deviceId || !isDeviceCategory(category)) throw new Error('Saved device types contain an invalid entry.')
+    entries.push([deviceId, category])
+  }
+  return Object.fromEntries(entries)
+}
+
+export function loadDeviceCategories(networkKey: string): Promise<DeviceCategories> {
+  return loadSetting(`categories:${networkKey}`, 'device types', validateCategories)
+}
+
+export function saveDeviceCategories(networkKey: string, categories: DeviceCategories): Promise<void> {
+  return saveSetting(`categories:${networkKey}`, 'device types', categories)
 }
