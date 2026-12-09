@@ -6,7 +6,11 @@ is remembered in localStorage. The dummy network contains fictional devices and
 people; its people, assignments, and device types are saved separately from the
 actual network. The dummy network includes an example **New** device.
 The local discovery service scans only when requested; it does not connect to a
-router API. Search and status filters apply to discovered devices.
+router API. Search the full list and filter by status, person (including
+unassigned devices), or device type. Only one dropdown filter applies at a
+time; selecting another replaces it. Reset filters clears the dropdown filter
+without clearing search or sorting. Click a column heading to sort, and click
+again to reverse the order.
 The full list shows each IP address alongside its MAC address when available.
 Use the pencil beside a device in the full list to give it a custom name; its
 original name remains visible below. Press Enter to save, Escape to cancel, or

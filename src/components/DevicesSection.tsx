@@ -1,14 +1,31 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Check, Pencil, Search, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, Check, Pencil, Search, X } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
 import { deviceGroups, isDeviceCategory, isRouter, statusLabels } from '../data/devices'
-import type { Status } from '../data/devices'
+import type { Device, DeviceCategory, Status } from '../data/devices'
+
+type DeviceFilter =
+  | { kind: 'status'; value: Status }
+  | { kind: 'person'; value: string }
+  | { kind: 'category'; value: DeviceCategory }
+
+type SortKey = 'name' | 'address' | 'category' | 'person' | 'status'
+type DeviceSort = { key: SortKey; direction: 'ascending' | 'descending' }
+
+const columns: { key: SortKey; label: string }[] = [
+  { key: 'name', label: 'DEVICE' },
+  { key: 'address', label: 'IP / MAC ADDRESSES' },
+  { key: 'category', label: 'TYPE' },
+  { key: 'person', label: 'PERSON' },
+  { key: 'status', label: 'STATUS' },
+]
 
 function DevicesSection() {
   const { devices, people, assignments, assignDevice, canAssign, canSetCategory, setDeviceCategory, canRenameDevice, renameDevice, showRouter, toggleRouter, selectedNetwork } = useNetworkContext()
   const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState<'All' | Status>('All')
+  const [filter, setFilter] = useState<DeviceFilter | null>(null)
+  const [sort, setSort] = useState<DeviceSort | null>(null)
   const [editing, setEditing] = useState<{ id: string; name: string; error: string | null } | null>(null)
   const renameButtons = useRef(new Map<string, HTMLButtonElement>())
   const returnFocus = useRef<string | null>(null)
@@ -37,12 +54,42 @@ function DevicesSection() {
     closeEditor()
   }
 
-  const filteredDevices = devices.filter((device) => {
-    const matchesStatus = filter === 'All' || device.status === filter
-    const assignedPerson = people.find((person) => person.id === assignments[device.id])?.name ?? 'unassigned'
-    const text = `${device.name} ${device.originalName ?? ''} ${device.description} ${device.category} ${device.ip} ${device.mac ? `MAC ${device.mac}` : ''} ${assignedPerson} ${isRouter(device.ip) ? 'router' : ''}`.toLowerCase()
-    return matchesStatus && text.includes(query.trim().toLowerCase())
+  function personName(device: Device) {
+    const personId = assignments[device.id]
+    return personId ? people.find((person) => person.id === personId)?.name ?? 'Unavailable person' : 'Unassigned'
+  }
+
+  const unavailablePerson = devices.some((device) => {
+    const personId = assignments[device.id]
+    return personId && !people.some((person) => person.id === personId)
   })
+
+  const filteredDevices = devices.filter((device) => {
+    const assignedId = assignments[device.id]
+    const matchesFilter = !filter ||
+      (filter.kind === 'status' && device.status === filter.value) ||
+      (filter.kind === 'category' && device.category === filter.value) ||
+      (filter.kind === 'person' && (
+        filter.value === 'unassigned' ? !assignedId :
+          filter.value === 'unavailable' ? Boolean(assignedId && !people.some((person) => person.id === assignedId)) :
+            filter.value === `person:${assignedId}`
+      ))
+    const assignedPerson = personName(device)
+    const text = `${device.name} ${device.originalName ?? ''} ${device.description} ${device.category} ${device.ip} ${device.mac ? `MAC ${device.mac}` : ''} ${assignedPerson} ${isRouter(device.ip) ? 'router' : ''}`.toLowerCase()
+    return matchesFilter && text.includes(query.trim().toLowerCase())
+  })
+  if (sort) {
+    const sortValue = (device: Device) => {
+      switch (sort.key) {
+        case 'name': return device.name
+        case 'address': return `${device.ip} ${device.mac ?? ''}`
+        case 'category': return device.category
+        case 'person': return personName(device)
+        case 'status': return statusLabels[device.status]
+      }
+    }
+    filteredDevices.sort((a, b) => sortValue(a).localeCompare(sortValue(b), undefined, { numeric: true, sensitivity: 'base' }) * (sort.direction === 'ascending' ? 1 : -1))
+  }
   const editingVisible = editing !== null && filteredDevices.some((device) => device.id === editing.id)
 
   return (
@@ -72,24 +119,59 @@ function DevicesSection() {
       </div>
       <div className="device-panel">
         <div className="table-controls">
-          <div className="filters" aria-label="Filter devices by status">
-            {(['All', 'Online', 'Unknown', 'Not seen'] as const).map((value) => (
-              <button
-                type="button"
-                className={filter === value ? 'active' : ''}
-                aria-pressed={filter === value}
-                onClick={() => setFilter(value)}
-                key={value}
-              >
-                {value === 'All' ? 'All devices' : statusLabels[value]}
-              </button>
-            ))}
+          <div className="filters" role="group" aria-label="Filter devices">
+            <div className="filter-field">
+              <label htmlFor="filter-status">Status</label>
+              <select id="filter-status" value={filter?.kind === 'status' ? filter.value : ''} onChange={(event) => {
+                const value = event.currentTarget.value
+                if (!value) setFilter(null)
+                else if (value === 'Online' || value === 'Unknown' || value === 'Not seen') setFilter({ kind: 'status', value })
+                else throw new Error(`Unknown device status: ${value}`)
+              }}>
+                <option value="">All statuses</option>
+                {(['Online', 'Not seen', 'Unknown'] as const).map((value) => <option value={value} key={value}>{statusLabels[value]}</option>)}
+              </select>
+            </div>
+            <div className="filter-field">
+              <label htmlFor="filter-person">Person</label>
+              <select id="filter-person" value={filter?.kind === 'person' ? filter.value : ''} onChange={(event) => {
+                const value = event.currentTarget.value
+                setFilter(value ? { kind: 'person', value } : null)
+              }}>
+                <option value="">All people</option>
+                <option value="unassigned">Unassigned</option>
+                {(unavailablePerson || (filter?.kind === 'person' && filter.value === 'unavailable')) && <option value="unavailable">Unavailable person</option>}
+                {people.map((person) => <option value={`person:${person.id}`} key={person.id}>{person.name}</option>)}
+              </select>
+            </div>
+            <div className="filter-field">
+              <label htmlFor="filter-type">Device type</label>
+              <select id="filter-type" value={filter?.kind === 'category' ? filter.value : ''} onChange={(event) => {
+                const value = event.currentTarget.value
+                if (!value) setFilter(null)
+                else if (isDeviceCategory(value)) setFilter({ kind: 'category', value })
+                else throw new Error(`Unknown device type: ${value}`)
+              }}>
+                <option value="">All types</option>
+                {deviceGroups.map((group) => <option value={group.name} key={group.name}>{group.name}</option>)}
+              </select>
+            </div>
+            <button type="button" className="reset-filters" onClick={() => setFilter(null)} disabled={!filter}>Reset filters</button>
           </div>
           <span className="results-count">{filteredDevices.length} {filteredDevices.length === 1 ? 'device' : 'devices'}</span>
         </div>
         <div className="table-scroll">
           <table>
-            <thead><tr><th>DEVICE</th><th>IP / MAC ADDRESSES</th><th>TYPE</th><th>PERSON</th><th>STATUS</th></tr></thead>
+            <thead><tr>{columns.map(({ key, label }) => {
+              const direction = sort?.key === key ? sort.direction : undefined
+              const Icon = direction === 'ascending' ? ArrowUp : direction === 'descending' ? ArrowDown : ArrowUpDown
+              return <th key={key} scope="col" aria-sort={direction}>
+                <button type="button" className="sort-header" onClick={() => setSort({
+                  key,
+                  direction: direction === 'ascending' ? 'descending' : 'ascending',
+                })}>{label}<Icon size={12} aria-hidden="true" /></button>
+              </th>
+            })}</tr></thead>
             <tbody>
               {filteredDevices.map(({ id, name, originalName, description, ip, mac, category, status, isNew, icon: Icon }) => (
                 <tr key={id}>
