@@ -62,9 +62,10 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
   const sourceDevices: Device[] = isDummy ? dummyDevices : (discovery.snapshot?.devices ?? []).map((device) => ({
     id: device.id,
     name: device.hostname ?? device.ip,
-    description: device.mac ? `MAC ${device.mac}` : 'Discovered device',
+    description: 'Discovered device',
     category: 'Other',
     ip: device.ip,
+    mac: device.mac,
     status: device.status,
     icon: Network,
     isNew: device.isNew,

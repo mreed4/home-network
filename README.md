@@ -7,6 +7,7 @@ people; its people, assignments, and device types are saved separately from the
 actual network. The dummy network includes an example **New** device.
 The local discovery service scans only when requested; it does not connect to a
 router API. Search and status filters apply to discovered devices.
+The full list shows each IP address alongside its MAC address when available.
 Add people in the People section; Household is included by default. People are
 saved in localStorage in the current browser. Assign discovered devices to
 people or Household using the device list. Discovered devices start as Other; use the type

@@ -11,7 +11,7 @@ function DevicesSection() {
   const filteredDevices = devices.filter((device) => {
     const matchesStatus = filter === 'All' || device.status === filter
     const assignedPerson = people.find((person) => person.id === assignments[device.id])?.name ?? 'unassigned'
-    const text = `${device.name} ${device.description} ${device.category} ${device.ip} ${assignedPerson} ${isLikelyRouter(device.ip) ? 'likely router' : ''}`.toLowerCase()
+    const text = `${device.name} ${device.description} ${device.category} ${device.ip} ${device.mac ? `MAC ${device.mac}` : ''} ${assignedPerson} ${isLikelyRouter(device.ip) ? 'likely router' : ''}`.toLowerCase()
     return matchesStatus && text.includes(query.trim().toLowerCase())
   })
 
@@ -59,9 +59,9 @@ function DevicesSection() {
         </div>
         <div className="table-scroll">
           <table>
-            <thead><tr><th>DEVICE</th><th>IP ADDRESS</th><th>TYPE</th><th>PERSON</th><th>STATUS</th></tr></thead>
+            <thead><tr><th>DEVICE</th><th>IP / MAC ADDRESSES</th><th>TYPE</th><th>PERSON</th><th>STATUS</th></tr></thead>
             <tbody>
-              {filteredDevices.map(({ id, name, description, ip, category, status, isNew, icon: Icon }) => (
+              {filteredDevices.map(({ id, name, description, ip, mac, category, status, isNew, icon: Icon }) => (
                 <tr key={id}>
                   <td>
                     <div className="device-name">
@@ -76,7 +76,7 @@ function DevicesSection() {
                       </span>
                     </div>
                   </td>
-                  <td className="ip-address">{ip}</td>
+                  <td className="ip-address">{ip}{mac && <small className="mac-address">MAC {mac}</small>}</td>
                   <td>
                     <label className="sr-only" htmlFor={`type-${id}`}>Device type for {name}</label>
                     <select

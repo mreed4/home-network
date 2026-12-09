@@ -33,6 +33,7 @@ export type Device = {
   description: string
   category: DeviceCategory
   ip: string
+  mac?: string | null
   status: Status
   icon: LucideIcon
   isNew: boolean

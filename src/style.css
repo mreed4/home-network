@@ -768,6 +768,11 @@ tbody tr:first-child td {
   color: #899a8d;
   font-variant-numeric: tabular-nums;
 }
+.mac-address {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+}
 .person-select {
   max-width: 145px;
   border: 1px solid #e5ebe5;
