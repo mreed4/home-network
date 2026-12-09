@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react'
 
 export type Status = 'Online' | 'Unknown' | 'Not seen'
 
-export function isLikelyRouter(ip: string): boolean {
+export function isRouter(ip: string): boolean {
   return ip === '192.168.12.1'
 }
 
@@ -30,6 +30,7 @@ export function isDeviceCategory(value: unknown): value is DeviceCategory {
 export type Device = {
   id: string
   name: string
+  originalName?: string
   description: string
   category: DeviceCategory
   ip: string

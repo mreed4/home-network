@@ -1,19 +1,49 @@
-import { useState } from 'react'
-import { Search } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import type { FormEvent } from 'react'
+import { Check, Pencil, Search, X } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
-import { deviceGroups, isDeviceCategory, isLikelyRouter, statusLabels } from '../data/devices'
+import { deviceGroups, isDeviceCategory, isRouter, statusLabels } from '../data/devices'
 import type { Status } from '../data/devices'
 
 function DevicesSection() {
-  const { devices, people, assignments, assignDevice, canAssign, canSetCategory, setDeviceCategory, showRouter, toggleRouter, selectedNetwork } = useNetworkContext()
+  const { devices, people, assignments, assignDevice, canAssign, canSetCategory, setDeviceCategory, canRenameDevice, renameDevice, showRouter, toggleRouter, selectedNetwork } = useNetworkContext()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<'All' | Status>('All')
+  const [editing, setEditing] = useState<{ id: string; name: string; error: string | null } | null>(null)
+  const renameButtons = useRef(new Map<string, HTMLButtonElement>())
+  const returnFocus = useRef<string | null>(null)
+
+  useEffect(() => {
+    if (editing === null && returnFocus.current !== null) {
+      renameButtons.current.get(returnFocus.current)?.focus()
+      returnFocus.current = null
+    }
+  }, [editing])
+
+  function closeEditor() {
+    returnFocus.current = editing?.id ?? null
+    setEditing(null)
+  }
+
+  function saveName(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!editing) return
+    const name = editing.name.trim()
+    if (name.length > 80 || /[\x00-\x1f\x7f]/.test(name)) {
+      setEditing({ ...editing, error: 'Use up to 80 characters without control characters.' })
+      return
+    }
+    renameDevice(editing.id, name || null)
+    closeEditor()
+  }
+
   const filteredDevices = devices.filter((device) => {
     const matchesStatus = filter === 'All' || device.status === filter
     const assignedPerson = people.find((person) => person.id === assignments[device.id])?.name ?? 'unassigned'
-    const text = `${device.name} ${device.description} ${device.category} ${device.ip} ${device.mac ? `MAC ${device.mac}` : ''} ${assignedPerson} ${isLikelyRouter(device.ip) ? 'likely router' : ''}`.toLowerCase()
+    const text = `${device.name} ${device.originalName ?? ''} ${device.description} ${device.category} ${device.ip} ${device.mac ? `MAC ${device.mac}` : ''} ${assignedPerson} ${isRouter(device.ip) ? 'router' : ''}`.toLowerCase()
     return matchesStatus && text.includes(query.trim().toLowerCase())
   })
+  const editingVisible = editing !== null && filteredDevices.some((device) => device.id === editing.id)
 
   return (
     <section className="devices-section" aria-labelledby="devices-title">
@@ -36,7 +66,7 @@ function DevicesSection() {
           </div>
           {selectedNetwork === 'actual' && <button type="button" className="router-toggle" role="switch" aria-checked={showRouter} onClick={toggleRouter}>
             <span className="router-toggle-track" aria-hidden="true"><span /></span>
-            Show likely router
+            Show router
           </button>}
         </div>
       </div>
@@ -61,19 +91,39 @@ function DevicesSection() {
           <table>
             <thead><tr><th>DEVICE</th><th>IP / MAC ADDRESSES</th><th>TYPE</th><th>PERSON</th><th>STATUS</th></tr></thead>
             <tbody>
-              {filteredDevices.map(({ id, name, description, ip, mac, category, status, isNew, icon: Icon }) => (
+              {filteredDevices.map(({ id, name, originalName, description, ip, mac, category, status, isNew, icon: Icon }) => (
                 <tr key={id}>
                   <td>
                     <div className="device-name">
                       <span className="device-icon"><Icon size={19} /></span>
-                      <span>
-                        <span className="device-name-heading">
+                      <div>
+                        <div className={`device-name-heading${editing?.id === id ? ' is-editing' : ''}`}>
                           <strong>{name}</strong>
-                          {isLikelyRouter(ip) && <span className="device-badge">Likely router</span>}
+                          {isRouter(ip) && <span className="device-badge" title="Based on IP address; not a confirmed gateway">Router</span>}
                           {isNew && <span className="device-badge">New</span>}
-                        </span>
-                        <small>{description}</small>
-                      </span>
+                          <button type="button" className="rename-device-button" ref={(button) => {
+                            if (button) renameButtons.current.set(id, button)
+                            else renameButtons.current.delete(id)
+                          }} disabled={!canRenameDevice || editingVisible} onClick={() => setEditing({ id, name, error: null })} aria-label={`Rename ${name}`} title="Rename device"><Pencil size={14} aria-hidden="true" /></button>
+                          {editing?.id === id && <form className="rename-device-form" onSubmit={saveName}>
+                              <label className="sr-only" htmlFor={`name-${id}`}>Custom name for {originalName ?? name}</label>
+                              <input id={`name-${id}`} value={editing.name} maxLength={80} placeholder="Use original name" onChange={(event) => setEditing({ ...editing, name: event.target.value, error: null })} onKeyDown={(event) => {
+                                if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
+                                  event.preventDefault()
+                                  closeEditor()
+                                }
+                              }} aria-describedby={`name-hint-${id}${editing.error ? ` name-error-${id}` : ''}`} disabled={!canRenameDevice} autoFocus />
+                              <button type="submit" className="rename-device-save" disabled={!canRenameDevice} aria-label="Save device name" title="Save name (Enter)"><Check size={16} aria-hidden="true" /></button>
+                              <button type="button" onClick={closeEditor} aria-label="Cancel renaming" title="Cancel (Esc)"><X size={16} aria-hidden="true" /></button>
+                              {isRouter(ip) && <span className="device-badge" title="Based on IP address; not a confirmed gateway">Router</span>}
+                              {isNew && <span className="device-badge">New</span>}
+                            </form>}
+                        </div>
+                        {originalName && originalName !== name && <small>Original: {originalName}</small>}
+                        {description && <small>{description}</small>}
+                        {editing?.id === id && <span className="sr-only" id={`name-hint-${id}`}>Original: {originalName ?? name}. Leave blank to restore the original name.</span>}
+                        {editing?.id === id && editing.error && <small className="rename-device-error" id={`name-error-${id}`} role="alert">{editing.error}</small>}
+                      </div>
                     </div>
                   </td>
                   <td className="ip-address">{ip}{mac && <small className="mac-address">MAC {mac}</small>}</td>

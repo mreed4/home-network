@@ -8,15 +8,19 @@ actual network. The dummy network includes an example **New** device.
 The local discovery service scans only when requested; it does not connect to a
 router API. Search and status filters apply to discovered devices.
 The full list shows each IP address alongside its MAC address when available.
+Use the pencil beside a device in the full list to give it a custom name; its
+original name remains visible below. Press Enter to save, Escape to cancel, or
+clear the custom name to restore the original.
+Custom names are saved in IndexedDB separately for each network.
 Add people in the People section; Household is included by default. People are
 saved in localStorage in the current browser. Assign discovered devices to
 people or Household using the device list. Discovered devices start as Other; use the type
 selector to categorize them. Assignments and device types are saved in IndexedDB
 separately for each detected network. The network map shows only types with
 devices, including devices labeled Offline.
-The device at `192.168.12.1` is marked as a likely router; this is a hint based
+The device at `192.168.12.1` is marked **Router**; this is a hint based
 on its address, not a confirmed gateway, and the address can be reused.
-Use **Show likely router** in the full list to include or hide it across the dashboard, including
+Use **Show router** in the full list to include or hide it across the dashboard, including
 counts. Hiding it does not delete scan results or assignments. The router is
 shown again when the page is reloaded.
 Use the header toggle to switch between the default light theme and a blue-tinted

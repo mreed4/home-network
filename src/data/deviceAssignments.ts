@@ -4,6 +4,7 @@ import { dummyAssignments } from './dummyNetwork'
 
 export type DeviceAssignments = Record<string, string | null>
 export type DeviceCategories = Record<string, DeviceCategory>
+export type DeviceNames = Record<string, string | null>
 
 const databaseName = 'homefield'
 const objectStoreName = 'device-assignments'
@@ -132,4 +133,34 @@ export function loadDummyCategories(): Promise<DeviceCategories> {
 
 export function saveDummyCategories(_networkKey: string, categories: DeviceCategories): Promise<void> {
   return saveSetting('dummy:categories', 'device types', categories)
+}
+
+function validateNames(value: unknown): DeviceNames {
+  if (value === undefined) return {}
+  if (!isRecord(value)) throw new Error('Saved device names have an invalid format.')
+  const entries: [string, string | null][] = []
+  for (const [deviceId, name] of Object.entries(value)) {
+    if (!deviceId || (name !== null && (typeof name !== 'string' || name.trim() !== name ||
+      name.length === 0 || name.length > 80 || /[\x00-\x1f\x7f]/.test(name)))) {
+      throw new Error('Saved device names contain an invalid entry.')
+    }
+    entries.push([deviceId, name])
+  }
+  return Object.fromEntries(entries)
+}
+
+export function loadDeviceNames(networkKey: string): Promise<DeviceNames> {
+  return loadSetting(`names:${networkKey}`, 'device names', validateNames)
+}
+
+export function saveDeviceNames(networkKey: string, names: DeviceNames): Promise<void> {
+  return saveSetting(`names:${networkKey}`, 'device names', names)
+}
+
+export function loadDummyNames(): Promise<DeviceNames> {
+  return loadSetting('dummy:names', 'device names', validateNames)
+}
+
+export function saveDummyNames(_networkKey: string, names: DeviceNames): Promise<void> {
+  return saveSetting('dummy:names', 'device names', names)
 }

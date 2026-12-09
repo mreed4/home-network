@@ -708,6 +708,8 @@ h1 {
 }
 table {
   width: 100%;
+  min-width: 900px;
+  table-layout: fixed;
   border-collapse: collapse;
   text-align: left;
 }
@@ -718,7 +720,17 @@ th {
   padding: 13px 22px;
 }
 th:first-child {
-  width: 38%;
+  width: 34%;
+}
+th:nth-child(2),
+th:nth-child(3) {
+  width: 18%;
+}
+th:nth-child(4) {
+  width: 17%;
+}
+th:nth-child(5) {
+  width: 13%;
 }
 td {
   padding: 13px 22px;
@@ -733,7 +745,11 @@ tbody tr:first-child td {
   display: flex;
   align-items: center;
   gap: 12px;
-  white-space: nowrap;
+}
+.device-name > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .device-icon {
   background: #f1f5f0;
@@ -745,8 +761,10 @@ tbody tr:first-child td {
   font-size: 12px;
 }
 .device-name-heading {
+  position: relative;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
 }
 .device-badge {
@@ -758,11 +776,69 @@ tbody tr:first-child td {
   font-size: 10px;
   font-weight: 700;
 }
+.rename-device-button,
+.rename-device-form button {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #789383;
+}
+.rename-device-button:hover:not(:disabled),
+.rename-device-form button:hover:not(:disabled) {
+  background: #e8f1e8;
+  color: #3e6e52;
+}
+.rename-device-button:disabled,
+.rename-device-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.rename-device-form {
+  position: absolute;
+  left: -7px;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.device-name-heading.is-editing > :not(.rename-device-form) {
+  visibility: hidden;
+}
+.rename-device-form input {
+  width: 180px;
+  height: 28px;
+  min-width: 0;
+  padding: 0 6px;
+  border: 1px solid #dce7de;
+  border-radius: 6px;
+  color: #405749;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.rename-device-form input:focus-visible {
+  outline-width: 1px;
+  outline-offset: 0;
+}
+.rename-device-form .rename-device-save {
+  color: #3e805b;
+}
 .device-name small {
   display: block;
   color: #a6b3a8;
   font-size: 11px;
   margin-top: 4px;
+}
+.device-name .rename-device-error {
+  color: #a44f35;
 }
 .ip-address {
   color: #899a8d;
@@ -774,6 +850,7 @@ tbody tr:first-child td {
   font-size: 11px;
 }
 .person-select {
+  width: 100%;
   max-width: 145px;
   border: 1px solid #e5ebe5;
   border-radius: 7px;
@@ -970,9 +1047,6 @@ footer > span:first-child {
   }
   .filters {
     gap: 17px;
-  }
-  table {
-    min-width: 790px;
   }
   th,
   td {
@@ -1292,8 +1366,28 @@ footer > span:first-child {
   background: #1b3550;
   color: #9bcbed;
 }
+.theme-dark .rename-device-button,
+.theme-dark .rename-device-form button {
+  color: #91a6bb;
+}
+.theme-dark .rename-device-button:hover:not(:disabled),
+.theme-dark .rename-device-form button:hover:not(:disabled) {
+  background: #1b3550;
+  color: #d9e6f2;
+}
+.theme-dark .rename-device-form input {
+  border-color: #3a6685;
+  background: #132239;
+  color: #d9e6f2;
+}
+.theme-dark .rename-device-form .rename-device-save {
+  color: #8fd7c2;
+}
 .theme-dark .device-name small {
   color: #91a6bb;
+}
+.theme-dark .device-name .rename-device-error {
+  color: #ffb59d;
 }
 .theme-dark .ip-address {
   color: #a9bfd3;
