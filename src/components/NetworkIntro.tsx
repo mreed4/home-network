@@ -1,5 +1,6 @@
 import { CircleHelp, Wifi } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
+import ScanProgress from './ScanProgress'
 
 function NetworkIntro() {
   const { discovery, selectedNetwork, selectionError } = useNetworkContext()
@@ -30,7 +31,9 @@ function NetworkIntro() {
           <button type="button" className="discovery-button" disabled={discovery.loading || discovery.scanning || !discovery.canScan} onClick={discovery.scan}>
             {discovery.loading ? 'Loading saved devices...' : discovery.scanning ? 'Detecting devices...' : 'Detect devices'}
           </button>
-          <span role="status">{discovery.scanning ? 'Scanning the current network...' : discovery.snapshot ? `Last scanned ${new Date(discovery.snapshot.scannedAt).toLocaleString()}` : 'Scans only run when requested.'}</span>
+          {discovery.scanning
+            ? <ScanProgress />
+            : <span role="status">{discovery.snapshot ? `Last scanned ${new Date(discovery.snapshot.scannedAt).toLocaleString()}` : 'Scans only run when requested.'}</span>}
       </div>}
       {!isDummy && discovery.error && <p className="storage-notice discovery-error" role="alert">{discovery.error}</p>}
       {!isDummy && discovery.snapshot?.nameLookupWarning && (

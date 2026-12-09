@@ -12,7 +12,9 @@ function useDiscovery() {
   const [scanning, setScanning] = useState(false)
   const [canScan, setCanScan] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [scanTiming, setScanTiming] = useState<{ startedAt: number; estimatedSeconds: number } | null>(null)
   const scanInProgress = useRef(false)
+  const lastScanSeconds = useRef<number | null>(null)
 
   useEffect(() => {
     let active = true
@@ -34,6 +36,8 @@ function useDiscovery() {
   async function scan() {
     if (!canScan || scanInProgress.current) return
     scanInProgress.current = true
+    const startedAt = performance.now()
+    setScanTiming({ startedAt, estimatedSeconds: lastScanSeconds.current ?? 30 })
     setScanning(true)
     setError(null)
     try {
@@ -65,6 +69,7 @@ function useDiscovery() {
         return
       }
       setSnapshot(updated)
+      lastScanSeconds.current = Math.max(1, Math.ceil((performance.now() - startedAt) / 1000))
     } catch (cause) {
       const detail = cause instanceof TypeError
         ? 'Could not reach the discovery service. Start it with pnpm run server.'
@@ -73,10 +78,11 @@ function useDiscovery() {
     } finally {
       scanInProgress.current = false
       setScanning(false)
+      setScanTiming(null)
     }
   }
 
-  return { snapshot, loading, scanning, canScan, error, scan }
+  return { snapshot, loading, scanning, canScan, error, scanTiming, scan }
 }
 
 export default useDiscovery

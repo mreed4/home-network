@@ -281,6 +281,11 @@ h1 {
   color: #718779;
   font-size: 12px;
 }
+.scan-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+}
 .discovery-button {
   border: 1px solid #6f9d7c;
   border-radius: 9px;

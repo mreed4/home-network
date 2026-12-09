@@ -37,6 +37,9 @@ pnpm run dev
 ```
 
 Open `http://localhost:5173`, select **Actual network**, and use **Detect devices**.
+During a scan, the countdown is an estimate based on the previous successful
+scan in this session; the first scan uses a rough 30-second estimate. A scan can
+take longer, and succeeds only when the results arrive and are saved.
 The service listens only on `127.0.0.1:4319`; Vite proxies discovery requests
 to it. The discovery integration is available through the development server,
 not `pnpm run preview`.
