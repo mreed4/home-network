@@ -11,7 +11,7 @@ function NetworkView() {
     <>
       <NetworkIntro />
       <OverviewGrid />
-      <NetworkMap />
+      <NetworkMap key={selectedNetwork} />
       <PeopleSection />
       {storageError && (
         <div className="storage-notice" role="alert">

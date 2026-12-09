@@ -1,10 +1,20 @@
-import { ArrowUpRight, Router } from 'lucide-react'
+import { ArrowUpRight, Globe, Router, X } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
 import { deviceGroups } from '../data/devices'
+import useInternetStatus from '../hooks/useInternetStatus'
 
 function NetworkMap() {
   const { devices, discovery, selectedNetwork } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
+  const internetStatus = useInternetStatus(!isDummy)
+  const internetState = isDummy ? 'sample' : internetStatus.state
+  const internetLabel = {
+    sample: 'Sample only',
+    checking: 'Checking...',
+    reachable: 'Reachable',
+    unreachable: 'Unreachable',
+    unknown: 'Check unavailable',
+  }[internetState]
   const groups = deviceGroups
     .map((group) => ({ ...group, count: devices.filter((device) => device.category === group.name).length }))
     .filter((group) => group.count > 0)
@@ -19,6 +29,17 @@ function NetworkMap() {
         <span className="section-tag">{isDummy ? 'SAMPLE NETWORK' : discovery.snapshot ? 'LAST SCAN' : 'NOT SCANNED'}</span>
       </div>
       <div className="network-map">
+        <div className={`internet-node internet-${internetState}`}>
+          <span className="internet-icon" aria-hidden="true">
+            <Globe size={24} />
+            {internetState === 'unreachable' && <span className="internet-disconnected"><X size={12} /></span>}
+          </span>
+          <div>
+            <strong>Internet</strong>
+            <small role="status" title={internetState === 'unreachable' ? 'The connectivity endpoint may be blocked or unavailable.' : undefined}>{internetLabel}</small>
+          </div>
+        </div>
+        <div className={`internet-link internet-link-${internetState}`} aria-hidden="true" />
         <div className="router-node">
           <span className="router-icon"><Router size={25} /></span>
           <div><strong>{isDummy ? 'Sample network' : 'Network scan'}</strong><small>{isDummy ? 'Example devices' : discovery.snapshot ? 'Last scan results' : 'No scan yet'}</small></div>
@@ -37,6 +58,8 @@ function NetworkMap() {
           </>
         )}
       </div>
+      {!isDummy && internetStatus.error && <p className="internet-error-notice" role="alert">Internet check: {internetStatus.error}</p>}
+      {!isDummy && internetState === 'unreachable' && <p className="internet-error-notice">Internet access or the connectivity endpoint may be blocked.</p>}
       <div className="map-caption">
         <span>Network visualization</span>
         <span>{isDummy ? 'Based on sample devices' : discovery.snapshot ? 'Based on the last scan' : 'No scan results yet'} <ArrowUpRight size={14} /></span>

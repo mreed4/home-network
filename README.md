@@ -18,6 +18,14 @@ people or Household using the device list. Discovered devices start as Other; us
 selector to categorize them. Assignments and device types are saved in IndexedDB
 separately for each detected network. The network map shows only types with
 devices, including devices labeled Offline.
+On the Actual network, the map checks Google's `https://www.gstatic.com/generate_204`
+endpoint automatically about once a minute through the local service. This
+reveals your public IP address to Google. **Unreachable** means that endpoint
+could not be reached or did not return the expected response; the internet or
+the endpoint may be blocked. **Check unavailable** means the local service
+could not perform the check. The result reflects the computer's current route,
+which may use another interface or a VPN. The Dummy network shows a sample
+internet icon without making checks.
 The device at `192.168.12.1` is marked **Router**; this is a hint based
 on its address, not a confirmed gateway, and the address can be reused.
 Use **Show router** in the full list to include or hide it across the dashboard, including

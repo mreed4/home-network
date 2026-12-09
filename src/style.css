@@ -423,14 +423,68 @@ h1 {
   align-items: center;
   padding: 35px 20px 31px;
 }
+.internet-node,
 .router-node,
 .group-node {
   display: flex;
   align-items: center;
   gap: 11px;
 }
+.internet-node,
 .router-node {
-  flex: 0 0 190px;
+  flex: 0 0 auto;
+  padding: 10px;
+  border: 1px solid #edf2ec;
+  border-radius: 12px;
+  background: #fafcf9;
+}
+.internet-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #cfe4d3;
+  border-radius: 15px;
+  background: #dcecdf;
+  color: #5a8b68;
+}
+.internet-unreachable .internet-icon {
+  background: #fff0ed;
+  border-color: #efc3ba;
+  color: #a64e40;
+}
+.internet-disconnected {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #a64e40;
+  color: #fff;
+}
+.internet-checking .internet-icon,
+.internet-unknown .internet-icon,
+.internet-sample .internet-icon {
+  background: #f0f3f0;
+  border-color: #dfe7df;
+  color: #758b7c;
+}
+.internet-link {
+  flex: 0 0 35px;
+  border-top: 1px solid #a5c9ad;
+}
+.internet-link-unreachable {
+  border-top: 2px dashed #c86a5a;
+}
+.internet-link-checking,
+.internet-link-unknown,
+.internet-link-sample {
+  border-top: 1px dashed #a3afa5;
 }
 .router-icon {
   width: 53px;
@@ -442,12 +496,14 @@ h1 {
   place-items: center;
   color: #5a8b68;
 }
+.internet-node strong,
 .router-node strong,
 .group-node strong {
   display: block;
   font-size: 12px;
   color: #354b3c;
 }
+.internet-node small,
 .router-node small,
 .group-node small {
   display: block;
@@ -455,10 +511,18 @@ h1 {
   color: #a3afa5;
   margin-top: 5px;
 }
+.internet-unreachable small {
+  color: #a64e40;
+}
+.internet-error-notice {
+  margin: 0 0 16px;
+  color: #a64e40;
+  font-size: 11px;
+}
 .map-connector {
   height: 1px;
   background: #dbe8dd;
-  flex: 1;
+  flex: 0 0 35px;
   min-width: 35px;
   position: relative;
 }
@@ -478,13 +542,32 @@ h1 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   flex: 4;
+  position: relative;
+}
+.group-nodes::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 35px;
+  bottom: 35px;
+  width: 1px;
+  background: #dbe8dd;
 }
 .group-node {
+  position: relative;
   padding: 15px 11px;
   background: #fafcf9;
   border: 1px solid #edf2ec;
   border-radius: 12px;
   min-width: 0;
+}
+.group-node:not(:nth-child(4n + 1))::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -13px;
+  width: 12px;
+  border-top: 1px solid #dbe8dd;
 }
 .group-icon,
 .device-icon {
@@ -923,6 +1006,14 @@ footer > span:first-child {
   white-space: nowrap;
   border: 0;
 }
+@media (max-width: 1450px) {
+  .group-nodes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .group-node:nth-child(odd)::before {
+    display: none;
+  }
+}
 @media (max-width: 1000px) {
   .main {
     width: 90%;
@@ -934,15 +1025,57 @@ footer > span:first-child {
     padding-left: 0;
     padding-right: 0;
   }
-  .router-node {
-    flex-basis: 160px;
-  }
   .group-nodes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     flex: 3;
   }
   .people-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .network-map {
+    display: block;
+    padding: 24px 0;
+  }
+  .internet-link,
+  .internet-link-unreachable,
+  .internet-link-checking,
+  .internet-link-unknown,
+  .internet-link-sample {
+    width: 1px;
+    height: 24px;
+    margin-left: 34px;
+    border-top: 0;
+    border-left: 1px dashed #a3afa5;
+  }
+  .internet-link-reachable {
+    border-left-style: solid;
+    border-left-color: #a5c9ad;
+  }
+  .internet-link-unreachable {
+    border-left: 2px dashed #c86a5a;
+  }
+  .map-connector {
+    height: 24px;
+    width: 1px;
+    min-width: 0;
+    margin-left: 37px;
+  }
+  .map-connector span {
+    top: 8px;
+    left: -5px;
+  }
+  .group-nodes::before {
+    display: none;
+  }
+  .group-node:nth-child(odd):not(:first-child)::after {
+    content: '';
+    position: absolute;
+    left: 37px;
+    top: -13px;
+    height: 12px;
+    border-left: 1px solid #dbe8dd;
   }
 }
 @media (max-width: 650px) {
@@ -998,24 +1131,20 @@ footer > span:first-child {
   .section-tag {
     display: none;
   }
-  .network-map {
-    display: block;
-    padding: 24px 0;
-  }
-  .map-connector {
-    height: 24px;
-    width: 1px;
-    margin-left: 26px;
-  }
-  .map-connector span {
-    top: 8px;
-    left: -5px;
-  }
   .group-nodes {
     gap: 8px;
   }
   .group-node {
     padding: 11px 8px;
+  }
+  .group-node::before {
+    left: -9px;
+    width: 8px;
+  }
+  .group-node:nth-child(odd):not(:first-child)::after {
+    left: 37px;
+    top: -9px;
+    height: 8px;
   }
   .group-node strong {
     font-size: 11px;
@@ -1242,10 +1371,44 @@ footer > span:first-child {
   border-color: #315a74;
   color: #91c9e8;
 }
+.theme-dark .internet-icon {
+  background: #1c3b53;
+  border-color: #315a74;
+  color: #91c9e8;
+}
+.theme-dark .internet-checking .internet-icon,
+.theme-dark .internet-unknown .internet-icon,
+.theme-dark .internet-sample .internet-icon {
+  background: #263648;
+  border-color: #3b5064;
+  color: #a7bacb;
+}
+.theme-dark .internet-unreachable .internet-icon {
+  background: #422c35;
+  border-color: #854e51;
+  color: #ffb59d;
+}
+.theme-dark .internet-node.internet-unreachable small,
+.theme-dark .internet-error-notice {
+  color: #ffb59d;
+}
+.theme-dark .internet-link {
+  border-color: #69b8df;
+}
+.theme-dark .internet-link-checking,
+.theme-dark .internet-link-unknown,
+.theme-dark .internet-link-sample {
+  border-color: #73889a;
+}
+.theme-dark .internet-link-unreachable {
+  border-color: #e48d7c;
+}
+.theme-dark .internet-node strong,
 .theme-dark .router-node strong,
 .theme-dark .group-node strong {
   color: #d4e3f1;
 }
+.theme-dark .internet-node small,
 .theme-dark .router-node small,
 .theme-dark .group-node small {
   color: #91a6ba;
@@ -1253,10 +1416,19 @@ footer > span:first-child {
 .theme-dark .map-connector {
   background: #31516b;
 }
+.theme-dark .group-nodes::before {
+  background: #31516b;
+}
+.theme-dark .group-node::before,
+.theme-dark .group-node::after {
+  border-color: #31516b;
+}
 .theme-dark .map-connector span {
   background: #69b8df;
   border-color: #111f33;
 }
+.theme-dark .internet-node,
+.theme-dark .router-node,
 .theme-dark .group-node {
   background: #15263a;
   border-color: #293e55;
