@@ -52,8 +52,16 @@ Shared theme and network state are provided by the contexts in `src/contexts`;
 device filtering and the add-person form remain local to their components.
 Map nodes use the shared `NetworkItem` component for matching card and icon sizes;
 the branch lines follow the same shared dimensions on desktop and mobile.
+Only the map sits inside its card; the section heading, notices, and captions sit outside.
 In the horizontal layout, connector lines stretch to fill the available width
 while the cards keep their fixed size.
+Green dots with fading trails simulate data flow along 2px connector lines; they are
+decorative, not live traffic measurements. Internet flow is shown only when
+reachable or viewing the sample network. When the browser reports no network
+connection, all flow stops immediately; saved scan results remain visible.
+Browser connectivity is a hint, not proof that the scanned LAN is reachable.
+An internet-only failure stops the Internet link but retains local network flow.
+Reduced-motion preferences disable the animation.
 
 ## Getting started
 
