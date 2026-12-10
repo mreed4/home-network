@@ -22,7 +22,7 @@ const columns: { key: SortKey; label: string }[] = [
 ]
 
 function DevicesSection() {
-  const { devices, people, assignments, assignDevice, canAssign, canSetCategory, setDeviceCategory, canRenameDevice, renameDevice, showRouter, toggleRouter, selectedNetwork } = useNetworkContext()
+  const { devices, people, assignments, assignDevice, canAssign, canSetCategory, setDeviceCategory, canRenameDevice, renameDevice, showRouter } = useNetworkContext()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<DeviceFilter | null>(null)
   const [sort, setSort] = useState<DeviceSort | null>(null)
@@ -111,10 +111,6 @@ function DevicesSection() {
               onChange={(event) => setQuery(event.target.value)}
             />
           </div>
-          {selectedNetwork === 'actual' && <button type="button" className="router-toggle" role="switch" aria-checked={showRouter} onClick={toggleRouter}>
-            <span className="router-toggle-track" aria-hidden="true"><span /></span>
-            Show router
-          </button>}
         </div>
       </div>
       <div className="device-panel">

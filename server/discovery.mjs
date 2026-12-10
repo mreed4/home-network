@@ -4,6 +4,7 @@ import { getServers } from 'node:dns'
 import { Resolver } from 'node:dns/promises'
 import { networkInterfaces, platform } from 'node:os'
 import { promisify } from 'node:util'
+import { readNetworkName } from './networkName.mjs'
 
 const execFileAsync = promisify(execFile)
 const maxHosts = 254
@@ -142,12 +143,22 @@ export async function discoverDevices({
   getNeighbors = readNeighbors,
   getDnsServers = getServers,
   lookupHostname = resolveHostname,
+  getNetworkName = readNetworkName,
   system = platform(),
   now = () => new Date(),
 } = {}) {
   if (!['win32', 'darwin', 'linux'].includes(system)) throw new Error('This operating system is not supported.')
   const current = await getInterface()
   const hosts = hostsForInterface(current.address, current.prefix)
+  let networkName = null
+  let networkNameWarning = null
+  try {
+    networkName = await getNetworkName(system, current)
+  } catch (error) {
+    const detail = error?.killed ? 'The operating system lookup timed out.' : error instanceof Error ? error.message : String(error)
+    networkNameWarning = `Could not detect the network name: ${detail}`.replace(/[\x00-\x1f\x7f]+/g, ' ').slice(0, 2000)
+    console.warn(networkNameWarning)
+  }
   const replies = new Set([current.address])
   let next = 0
   let probeError
@@ -198,6 +209,8 @@ export async function discoverDevices({
 
   return {
     networkKey: `${current.name}|${hosts[0]}/${current.prefix}`,
+    networkName,
+    networkNameWarning,
     scannedAt: now().toISOString(),
     nameLookupWarning,
     addresses: addresses.map((device) => ({ ...device, hostname: device.hostname ?? null })),

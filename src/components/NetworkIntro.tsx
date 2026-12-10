@@ -3,7 +3,7 @@ import { useNetworkContext } from '../contexts/NetworkContext'
 import ScanProgress from './ScanProgress'
 
 function NetworkIntro() {
-  const { discovery, selectedNetwork, selectionError } = useNetworkContext()
+  const { discovery, selectedNetwork, selectionError, showRouter, toggleRouter, routerVisibilityError } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
 
   return (
@@ -16,7 +16,7 @@ function NetworkIntro() {
         </div>
         <div className="intro-badge">
           <span className="intro-badge-icon"><Wifi size={20} /></span>
-          <div><span>NETWORK</span><strong>{isDummy ? 'Dummy network' : 'Actual network'}</strong></div>
+          <div><span>NETWORK</span><strong>{isDummy ? 'Dummy network' : discovery.snapshot?.networkName ?? 'Actual network'}</strong></div>
         </div>
       </section>
 
@@ -34,10 +34,18 @@ function NetworkIntro() {
           {discovery.scanning
             ? <ScanProgress />
             : <span role="status">{discovery.snapshot ? `Last scanned ${new Date(discovery.snapshot.scannedAt).toLocaleString()}` : 'Scans only run when requested.'}</span>}
+          <button type="button" className="router-toggle" role="switch" aria-checked={showRouter} onClick={toggleRouter}>
+            <span className="router-toggle-track" aria-hidden="true"><span /></span>
+            Show router
+          </button>
       </div>}
+      {!isDummy && routerVisibilityError && <p className="storage-notice discovery-error" role="alert">{routerVisibilityError}</p>}
       {!isDummy && discovery.error && <p className="storage-notice discovery-error" role="alert">{discovery.error}</p>}
       {!isDummy && discovery.snapshot?.nameLookupWarning && (
         <p className="storage-notice discovery-error" role="status">{discovery.snapshot.nameLookupWarning}</p>
+      )}
+      {!isDummy && discovery.snapshot?.networkNameWarning && (
+        <p className="storage-notice discovery-error" role="status">{discovery.snapshot.networkNameWarning}</p>
       )}
     </>
   )

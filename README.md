@@ -21,7 +21,17 @@ saved in localStorage in the current browser. Assign discovered devices to
 people or Household using the device list. Discovered devices start as Other; use the type
 selector to categorize them. Assignments and device types are saved in IndexedDB
 separately for each detected network. The network map shows only types with
-devices, including devices labeled Offline.
+devices, including devices labeled Offline. Each type branches independently
+from the shared network connection; types are not chained together. This is a
+conceptual view, not a discovery of physical router, switch, or mesh links.
+Each scan also reads the operating system's name for the scanned interface's
+network: the Windows connection profile, Linux NetworkManager connection name
+(requires `nmcli`), or macOS Wi-Fi name from `networksetup`. The name is saved
+with the scan and shown in the network selector, overview badge, map, and footer.
+It describes the last scanned network, not necessarily the current connection.
+If the name is unavailable (for example, due to Wi-Fi privacy permissions or a
+wired macOS connection), a notice is shown and generic labels remain. Names do
+not change the network identity used for saved devices and assignments.
 On the Actual network, the map checks Google's `https://www.gstatic.com/generate_204`
 endpoint automatically about once a minute through the local service. This
 reveals your public IP address to Google. **Unreachable** means that endpoint
@@ -32,13 +42,18 @@ which may use another interface or a VPN. The Dummy network shows a sample
 internet icon without making checks.
 The device at `192.168.12.1` is marked **Router**; this is a hint based
 on its address, not a confirmed gateway, and the address can be reused.
-Use **Show router** in the full list to include or hide it across the dashboard, including
+Use **Show router** beside **Detect devices** to include or hide it across the dashboard, including
 counts. Hiding it does not delete scan results or assignments. The router is
-shown again when the page is reloaded.
+hidden by default; the visibility setting is saved in localStorage and restored
+when the page is reloaded.
 Use the header toggle to switch between the default light theme and a blue-tinted
 dark theme. The theme preference is saved in localStorage in the current browser.
 Shared theme and network state are provided by the contexts in `src/contexts`;
 device filtering and the add-person form remain local to their components.
+Map nodes use the shared `NetworkItem` component for matching card and icon sizes;
+the branch lines follow the same shared dimensions on desktop and mobile.
+In the horizontal layout, connector lines stretch to fill the available width
+while the cards keep their fixed size.
 
 ## Getting started
 

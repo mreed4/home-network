@@ -8,11 +8,13 @@ const networks = [
 ] as const
 
 function NetworkSelector() {
-  const { selectedNetwork, setSelectedNetwork } = useNetworkContext()
+  const { selectedNetwork, setSelectedNetwork, discovery } = useNetworkContext()
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const currentNetwork = selectedNetwork === 'dummy' ? networks[0] : networks[1]
+  const actualName = discovery.snapshot?.networkName ?? 'Actual network'
+  const currentName = selectedNetwork === 'dummy' ? currentNetwork.name : actualName
 
   useEffect(() => {
     if (!isOpen) return
@@ -41,13 +43,13 @@ function NetworkSelector() {
         ref={buttonRef}
         type="button"
         className="network-selector-trigger"
-        aria-label={`Network: ${currentNetwork.name}`}
+        aria-label={`Network: ${currentName}`}
         aria-expanded={isOpen}
         aria-controls={isOpen ? 'network-options' : undefined}
         onClick={() => setIsOpen((open) => !open)}
       >
         <span className="network-selector-dot" aria-hidden="true" />
-        <span>{currentNetwork.name}</span>
+        <span>{currentName}</span>
         <ChevronDown size={14} aria-hidden="true" />
       </button>
       {isOpen && (
@@ -66,7 +68,7 @@ function NetworkSelector() {
               }}
             >
               <span className="network-option-icon"><Icon size={17} aria-hidden="true" /></span>
-              <span className="network-option-text"><strong>{name}</strong><small>{description}</small></span>
+              <span className="network-option-text"><strong>{id === 'actual' ? actualName : name}</strong><small>{description}</small></span>
               {selectedNetwork === id && <Check size={16} aria-hidden="true" />}
             </button>
           ))}

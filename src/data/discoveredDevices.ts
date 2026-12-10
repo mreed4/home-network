@@ -10,6 +10,8 @@ export type DiscoveredDevice = {
 
 export type DiscoverySnapshot = {
   networkKey: string
+  networkName?: string | null
+  networkNameWarning?: string | null
   scannedAt: string
   nameLookupWarning: string | null
   devices: DiscoveredDevice[]
@@ -17,6 +19,8 @@ export type DiscoverySnapshot = {
 
 export type ScanResult = {
   networkKey: string
+  networkName?: string | null
+  networkNameWarning?: string | null
   scannedAt: string
   nameLookupWarning: string | null
   addresses: { ip: string; mac: string | null; responded: boolean; hostname: string | null }[]
@@ -46,6 +50,7 @@ function isOptionalText(value: unknown, maxLength: number): value is string | nu
 
 export function parseScanResult(value: unknown): ScanResult {
   if (!isRecord(value) || typeof value.networkKey !== 'string' || value.networkKey.length === 0 ||
+    !isOptionalText(value.networkName, 128) || !isOptionalText(value.networkNameWarning, 2000) ||
     !isDate(value.scannedAt) || !isOptionalText(value.nameLookupWarning, 500) || !Array.isArray(value.addresses)) {
     throw new Error('The discovery service returned invalid scan results.')
   }
@@ -60,11 +65,12 @@ export function parseScanResult(value: unknown): ScanResult {
   if (addresses.length > 254 || keys.size !== addresses.length) {
     throw new Error('The discovery service returned duplicate or too many devices.')
   }
-  return { networkKey: value.networkKey, scannedAt: value.scannedAt, nameLookupWarning: value.nameLookupWarning ?? null, addresses }
+  return { networkKey: value.networkKey, networkName: value.networkName ?? null, networkNameWarning: value.networkNameWarning ?? null, scannedAt: value.scannedAt, nameLookupWarning: value.nameLookupWarning ?? null, addresses }
 }
 
 function parseSnapshot(value: unknown): DiscoverySnapshot {
   if (!isRecord(value) || typeof value.networkKey !== 'string' || value.networkKey.length === 0 ||
+    !isOptionalText(value.networkName, 128) || !isOptionalText(value.networkNameWarning, 2000) ||
     !isDate(value.scannedAt) || !isOptionalText(value.nameLookupWarning, 500) || !Array.isArray(value.devices)) {
     throw new Error('Saved network data has an invalid format.')
   }
@@ -78,7 +84,7 @@ function parseSnapshot(value: unknown): DiscoverySnapshot {
     }
     return { id: entry.id, ip: entry.ip, mac: entry.mac, hostname: entry.hostname ?? null, status: entry.status, lastSeen: entry.lastSeen, isNew: entry.isNew ?? false }
   })
-  return { networkKey: value.networkKey, scannedAt: value.scannedAt, nameLookupWarning: value.nameLookupWarning ?? null, devices }
+  return { networkKey: value.networkKey, networkName: value.networkName ?? null, networkNameWarning: value.networkNameWarning ?? null, scannedAt: value.scannedAt, nameLookupWarning: value.nameLookupWarning ?? null, devices }
 }
 
 export function mergeScan(previous: DiscoverySnapshot | null, scan: ScanResult): DiscoverySnapshot {
@@ -110,6 +116,8 @@ export function mergeScan(previous: DiscoverySnapshot | null, scan: ScanResult):
   }
   return {
     networkKey: scan.networkKey,
+    networkName: scan.networkName ?? null,
+    networkNameWarning: scan.networkNameWarning ?? null,
     scannedAt: scan.scannedAt,
     nameLookupWarning: scan.nameLookupWarning,
     devices: [...devices, ...remaining.map((device) => ({ ...device, status: 'Not seen' as const, isNew: false }))],

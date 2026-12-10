@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext } from 'react'
 import type { ReactNode } from 'react'
 import { Network } from 'lucide-react'
 import type { DeviceAssignments } from '../data/deviceAssignments'
@@ -14,6 +14,7 @@ import useDeviceSettings from '../hooks/useDeviceSettings'
 import useNetworkSelection from '../hooks/useNetworkSelection'
 import type { NetworkSelection } from '../hooks/useNetworkSelection'
 import usePeople from '../hooks/usePeople'
+import useRouterVisibility from '../hooks/useRouterVisibility'
 
 export type NetworkContextValue = {
   devices: readonly Device[]
@@ -21,6 +22,7 @@ export type NetworkContextValue = {
   setSelectedNetwork: (network: NetworkSelection) => void
   selectionError: string | null
   showRouter: boolean
+  routerVisibilityError: string | null
   toggleRouter: () => void
   people: readonly Person[]
   peopleError: string | null
@@ -53,7 +55,7 @@ const deviceNameStorage = { label: 'device names', load: loadDeviceNames, save: 
 const dummyNameStorage = { label: 'demo device names', load: loadDummyNames, save: saveDummyNames }
 
 export function NetworkProvider({ children }: { children: ReactNode }) {
-  const [showRouter, setShowRouter] = useState(true)
+  const { showRouter, routerVisibilityError, toggleRouter } = useRouterVisibility()
   const { selectedNetwork, setSelectedNetwork, selectionError } = useNetworkSelection()
   const discovery = useDiscovery()
   const actualPeople = usePeople()
@@ -93,7 +95,7 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
   return (
     <NetworkContext.Provider value={{
       devices, selectedNetwork, setSelectedNetwork, selectionError,
-      showRouter, toggleRouter: () => setShowRouter((current) => !current),
+      showRouter, routerVisibilityError, toggleRouter,
       people, peopleError, canEditPeople, addPerson, assignments,
       canAssign: (isDummy ? sampleAssignments.ready : actualAssignments.canAssign) && canEditPeople,
       storageError,

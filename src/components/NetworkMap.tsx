@@ -2,6 +2,7 @@ import { ArrowUpRight, Globe, Router, X } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
 import { deviceGroups } from '../data/devices'
 import useInternetStatus from '../hooks/useInternetStatus'
+import NetworkItem from './NetworkItem'
 
 function NetworkMap() {
   const { devices, discovery, selectedNetwork } = useNetworkContext()
@@ -29,30 +30,37 @@ function NetworkMap() {
         <span className="section-tag">{isDummy ? 'SAMPLE NETWORK' : discovery.snapshot ? 'LAST SCAN' : 'NOT SCANNED'}</span>
       </div>
       <div className="network-map">
-        <div className={`internet-node internet-${internetState}`}>
-          <span className="internet-icon" aria-hidden="true">
-            <Globe size={24} />
+        <NetworkItem
+          className={`internet-node internet-${internetState}`}
+          iconClassName="internet-icon"
+          icon={<>
+            <Globe size={25} />
             {internetState === 'unreachable' && <span className="internet-disconnected"><X size={12} /></span>}
-          </span>
-          <div>
-            <strong>Internet</strong>
-            <small role="status" title={internetState === 'unreachable' ? 'The connectivity endpoint may be blocked or unavailable.' : undefined}>{internetLabel}</small>
-          </div>
-        </div>
+          </>}
+          label="Internet"
+          description={<span role="status" title={internetState === 'unreachable' ? 'The connectivity endpoint may be blocked or unavailable.' : undefined}>{internetLabel}</span>}
+        />
         <div className={`internet-link internet-link-${internetState}`} aria-hidden="true" />
-        <div className="router-node">
-          <span className="router-icon"><Router size={25} /></span>
-          <div><strong>{isDummy ? 'Sample network' : 'Network scan'}</strong><small>{isDummy ? 'Example devices' : discovery.snapshot ? 'Last scan results' : 'No scan yet'}</small></div>
-        </div>
+        <NetworkItem
+          className="router-node"
+          iconClassName="router-icon"
+          icon={<Router size={25} />}
+          label={isDummy ? 'Sample network' : discovery.snapshot?.networkName ?? 'Network scan'}
+          description={isDummy ? 'Example devices' : discovery.snapshot ? 'Last scan results' : 'No scan yet'}
+        />
         {groups.length > 0 && (
           <>
-            <div className="map-connector" aria-hidden="true"><span /></div>
+            <div className="map-connector" aria-hidden="true" />
             <div className="group-nodes">
               {groups.map(({ name, icon: Icon, className, count }) => (
-                <div className="group-node" key={name}>
-                  <span className={`group-icon ${className}`}><Icon size={20} /></span>
-                  <div><strong>{name}</strong><small>{count} {count === 1 ? 'device' : 'devices'}</small></div>
-                </div>
+                <NetworkItem
+                  key={name}
+                  className="group-node"
+                  iconClassName={className}
+                  icon={<Icon size={25} />}
+                  label={name}
+                  description={`${count} ${count === 1 ? 'device' : 'devices'}`}
+                />
               ))}
             </div>
           </>
