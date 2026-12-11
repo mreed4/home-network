@@ -70,8 +70,25 @@ export function scanEvents(previous: DiscoverySnapshot | null, updated: Discover
       message: `${label}: ${old.status === 'Not seen' ? 'Offline' : old.status} -> ${device.status === 'Not seen' ? 'Offline' : device.status} (between scans).`,
     })
   }
+
   for (const warning of [updated.nameLookupWarning, updated.networkNameWarning]) {
     if (warning) events.push({ ...base, level: 'warning', message: warning })
+  }
+  return events
+}
+
+export function deviceStatusEvents(previous: DiscoverySnapshot, updated: DiscoverySnapshot): EventDraft[] {
+  const oldDevices = new Map(previous.devices.map((device) => [device.id, device]))
+  const events: EventDraft[] = []
+  for (const device of updated.devices) {
+    const old = oldDevices.get(device.id)
+    if (!old || old.status === device.status) continue
+    const label = device.hostname ? `${device.hostname} (${device.ip})` : device.ip
+    events.push({
+      source: 'live', level: device.status === 'Online' ? 'info' : 'warning',
+      networkKey: updated.networkKey, networkName: updated.networkName ?? null,
+      message: `${label}: ${old.status === 'Not seen' ? 'Offline' : old.status} -> ${device.status === 'Not seen' ? 'Offline' : device.status} (device check).`,
+    })
   }
   return events
 }

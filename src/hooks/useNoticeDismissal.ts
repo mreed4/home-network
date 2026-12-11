@@ -1,13 +1,13 @@
 import { useState } from 'react'
 
-type NoticeKind = 'scan' | 'internet'
+type NoticeKind = 'scan' | 'internet' | 'device-status'
 
 function readDismissal(kind: NoticeKind): { key: string | null; error: string | null } {
   try {
     const saved = localStorage.getItem(`homefield-dismissed-${kind}-notice`)
     if (saved === null) return { key: null, error: null }
     const value: unknown = JSON.parse(saved)
-    const valid = kind === 'internet' ? typeof value === 'string' && value.length > 0
+    const valid = kind !== 'scan' ? typeof value === 'string' && value.length > 0
       : Array.isArray(value) && value.length === 3 &&
       (value[0] === 'actual' || value[0] === 'dummy') &&
       (value[1] === null && value[2] === null ||

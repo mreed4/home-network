@@ -28,7 +28,7 @@ function NetworkMap({ internetStatus, demoInternet, idPrefix = '' }: { internetS
         <div>
           <div className="eyebrow">THE BIG PICTURE</div>
           <h2 id={`${idPrefix}network-title`}>Your network, mapped out</h2>
-          <p>A simple view of the devices online in the last scan.</p>
+          <p>A simple view of devices last observed online.</p>
         </div>
         <div className="map-toggles">
           {isDummy && <button type="button" className="router-toggle" role="switch" aria-checked={demoInternet.connected} aria-controls={`${idPrefix}network-map`} onClick={demoInternet.toggle}>
@@ -59,7 +59,7 @@ function NetworkMap({ internetStatus, demoInternet, idPrefix = '' }: { internetS
             iconClassName="router-icon"
             icon={<Router size={25} />}
             label={isDummy ? 'Sample network' : discovery.snapshot?.networkName ?? 'Network scan'}
-            description={isDummy ? 'Example devices' : !networkConnected ? 'No network connection' : discovery.snapshot ? 'Last scan results' : 'No scan yet'}
+            description={isDummy ? 'Example devices' : !networkConnected ? 'No network connection' : discovery.snapshot ? 'Saved devices' : 'No scan yet'}
           />
           {groups.length > 0 && (
             <>
@@ -97,7 +97,7 @@ function NetworkMap({ internetStatus, demoInternet, idPrefix = '' }: { internetS
       {!isDummy && !networkConnected && <p className="internet-error-notice">Your browser reports no network connection. Saved scan results are still shown.</p>}
       <div className="map-caption">
         <span>Network visualization. Flow is illustrative, not actual data speeds.</span>
-        <span>{isDummy ? 'Based on sample devices' : discovery.snapshot ? 'Based on the last scan' : 'No scan results yet'} <ArrowUpRight size={14} /></span>
+        <span>{isDummy ? 'Based on sample devices' : discovery.snapshot ? 'Based on saved devices' : 'No scan results yet'} <ArrowUpRight size={14} /></span>
       </div>
     </section>
   )

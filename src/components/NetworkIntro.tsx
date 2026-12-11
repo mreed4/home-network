@@ -33,8 +33,10 @@ function NetworkIntro({ internetStatus, demoInternetConnected = true, showScanCo
   const noticeKey = JSON.stringify(isDummy ? ['dummy', null, null] : ['actual', discovery.snapshot?.networkKey ?? null, discovery.snapshot?.scannedAt ?? null])
   const notice = useNoticeDismissal(noticeKey)
   const internetNotice = useNoticeDismissal(JSON.stringify(internetMessage), 'internet')
+  const deviceStatusNotice = useNoticeDismissal(JSON.stringify(discovery.monitorError ?? null), 'device-status')
   const showSpeedError = !isDummy && !!speedTest?.lastError
   const showInternetError = !isDummy && !!internetMessage && !internetNotice.dismissed
+  const showDeviceStatusError = !isDummy && !!discovery.monitorError && !deviceStatusNotice.dismissed
 
   return (
     <>
@@ -64,26 +66,29 @@ function NetworkIntro({ internetStatus, demoInternetConnected = true, showScanCo
         {peopleAction}
       </section>
 
-      {(showSpeedError || showInternetError || (!notice.dismissed && (isDummy || !discovery.loading))) && <div className="scan-notice" role={showSpeedError || showInternetError ? 'alert' : undefined}>
+      {(showSpeedError || showInternetError || showDeviceStatusError || (!notice.dismissed && (isDummy || !discovery.loading))) && <div className="scan-notice" role={showSpeedError || showInternetError || showDeviceStatusError ? 'alert' : undefined}>
         <CircleHelp size={17} />
         {showSpeedError
           ? <p><strong>Speed test failed:</strong> {speedTest?.lastError} Previous measurements are unchanged. Automatic retry is scheduled.</p>
           : showInternetError
           ? <p><strong>Internet check:</strong> {internetMessage}</p>
+          : showDeviceStatusError
+          ? <p>{discovery.monitorError}</p>
           : isDummy
           ? <p><strong>You’re exploring a demo.</strong> Devices and network details are examples, not live data.</p>
-          : <p><strong>{discovery.snapshot ? 'Showing the last scan.' : 'No scan yet.'}</strong> Results may be incomplete, out of date, or from a different network; scan to check the current network.</p>}
+          : <p><strong>{discovery.snapshot ? 'Showing saved devices.' : 'No scan yet.'}</strong> Results may be incomplete, out of date, or from a different network; scan to check the current network.</p>}
         <button
           type="button"
           className="dismiss-scan-notice"
-          aria-label={showSpeedError ? 'Dismiss speed test error' : showInternetError ? 'Dismiss internet check error' : 'Dismiss scan notice'}
-          onClick={showSpeedError ? speedTest?.dismissError : showInternetError ? internetNotice.dismiss : notice.dismiss}
+          aria-label={showSpeedError ? 'Dismiss speed test error' : showInternetError ? 'Dismiss internet check error' : showDeviceStatusError ? 'Dismiss device status check error' : 'Dismiss scan notice'}
+          onClick={showSpeedError ? speedTest?.dismissError : showInternetError ? internetNotice.dismiss : showDeviceStatusError ? deviceStatusNotice.dismiss : notice.dismiss}
         >
           <X size={16} aria-hidden="true" />
         </button>
       </div>}
       {notice.error && <p className="storage-notice" role="alert">{notice.error}</p>}
       {!isDummy && internetNotice.error && <p className="storage-notice" role="alert">{internetNotice.error}</p>}
+      {!isDummy && deviceStatusNotice.error && <p className="storage-notice" role="alert">{deviceStatusNotice.error}</p>}
       {selectionError && <p className="storage-notice" role="alert">{selectionError}</p>}
       {!isDummy && routerVisibilityError && <p className="storage-notice discovery-error" role="alert">{routerVisibilityError}</p>}
       {!isDummy && discovery.error && <p className="storage-notice discovery-error" role="alert">{discovery.error}</p>}

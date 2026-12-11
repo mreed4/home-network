@@ -251,6 +251,12 @@ function DevicesSection({ idPrefix = '' }: { idPrefix?: string }) {
           </div>
         )}
       </div>
+      <p className="device-footnote">
+        Online: responded to the latest check. Offline: not found in the last scan, but may still be connected.
+        Unknown: we could not confirm whether it is online; it may not respond to checks.
+        While the Actual network is open, previously detected devices are checked about once a minute and may show Online when they reconnect.
+        Devices not yet detected need another scan.
+      </p>
     </section>
   )
 }

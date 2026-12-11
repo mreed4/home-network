@@ -122,6 +122,41 @@ async function ping(address, system) {
   }
 }
 
+export async function checkKnownDevices(networkKey, devices, {
+  getInterface = currentInterface,
+  probe = ping,
+  getNeighbors = readNeighbors,
+  system = platform(),
+  now = () => new Date(),
+} = {}) {
+  if (!['win32', 'darwin', 'linux'].includes(system)) throw new Error('This operating system is not supported.')
+  const current = await getInterface()
+  const hosts = hostsForInterface(current.address, current.prefix)
+  const currentKey = `${current.name}|${hosts[0]}/${current.prefix}`
+  if (networkKey !== currentKey) return { networkKey: currentKey, checkedAt: now().toISOString(), devices: [] }
+
+  const allowed = new Set(hosts)
+  if (devices.some((device) => !allowed.has(device.ip))) throw new Error('A saved device is outside the current network.')
+  const replies = new Set()
+  const addresses = [...new Set(devices.map((device) => device.ip))]
+  let next = 0
+  await Promise.all(Array.from({ length: Math.min(20, addresses.length) }, async () => {
+    while (next < addresses.length) {
+      const ip = addresses[next++]
+      if (ip === current.address || await probe(ip, system)) replies.add(ip)
+    }
+  }))
+  const neighbors = await getNeighbors(system, hosts, current)
+  if (current.mac) neighbors.set(current.address, current.mac)
+  return {
+    networkKey: currentKey,
+    checkedAt: now().toISOString(),
+    devices: devices.map(({ ip, mac }) => ({
+      ip, mac, responded: replies.has(ip) && (mac === null || neighbors.get(ip) === mac),
+    })),
+  }
+}
+
 export async function resolveHostname(address, servers, createResolver = () => new Resolver({ timeout: 1500, tries: 1 })) {
   const resolver = createResolver()
   resolver.setServers(servers)

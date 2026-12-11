@@ -60,7 +60,7 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
   const { showRouter, routerVisibilityError, toggleRouter } = useRouterVisibility()
   const { selectedNetwork, setSelectedNetwork, selectionError } = useNetworkSelection()
   const eventLog = useEventLog()
-  const discovery = useDiscovery(eventLog.addEvents)
+  const discovery = useDiscovery(eventLog.addEvents, selectedNetwork === 'actual')
   const actualPeople = usePeople()
   const samplePeople = usePeople('homefield-dummy-people', dummyPeople)
   const actualAssignments = useDeviceAssignments(discovery.snapshot?.networkKey ?? null)

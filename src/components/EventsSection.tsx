@@ -32,7 +32,7 @@ function EventsSection({ idPrefix = '' }: { idPrefix?: string }) {
                   <time dateTime={event.timestamp}>{new Date(event.timestamp).toLocaleString()}</time>
                   <div className="event-content">
                     <div className="event-labels">
-                      <span className="event-source">{event.source === 'live' ? 'Live connection' : 'Activity'}</span>
+                      <span className="event-source">{event.source === 'live' ? 'Live monitoring' : 'Activity'}</span>
                       <span>{event.level === 'info' ? 'Info' : event.level === 'warning' ? 'Warning' : 'Error'}</span>
                       <span>{event.networkName ?? event.networkKey ?? 'Current connection'}</span>
                     </div>
@@ -45,13 +45,13 @@ function EventsSection({ idPrefix = '' }: { idPrefix?: string }) {
       <div className="events-footnotes">
         <p>
           Router events unavailable: no router API or event feed is connected.
-          Live events reflect this browser's connection and the internet endpoint checked about once a minute,
+          Live events reflect saved-device checks, this browser's connection, and the internet endpoint,
           not router traffic or proof that the last scanned network is reachable.
         </p>
         {!isDummy && <p>
           {entries.length} shown / {eventLog.entries.length} recorded.
           {' '}The latest {eventLimit} events are kept in this browser.
-          {' '}Device changes are observed between requested scans, not continuously.
+          {' '}Saved devices are checked about once a minute, not continuously.
           {' '}Hiding live events filters the view without stopping collection. No events are collected while the app is closed.
         </p>}
       </div>

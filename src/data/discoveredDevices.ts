@@ -124,6 +124,33 @@ export function mergeScan(previous: DiscoverySnapshot | null, scan: ScanResult):
   }
 }
 
+export function mergeDeviceStatus(snapshot: DiscoverySnapshot, value: unknown): DiscoverySnapshot {
+  if (!isRecord(value) || typeof value.networkKey !== 'string' || !isDate(value.checkedAt) ||
+    !Array.isArray(value.devices)) {
+    throw new Error('The discovery service returned invalid device status results.')
+  }
+  if (value.networkKey !== snapshot.networkKey) {
+    throw new Error('The current network differs from the last scanned network. Detect devices to update it.')
+  }
+  if (value.devices.length !== snapshot.devices.length) {
+    throw new Error('The discovery service returned incomplete device status results.')
+  }
+  const checkedAt = value.checkedAt
+  const results: unknown[] = value.devices
+  const devices = snapshot.devices.map((device, index) => {
+    const result = results[index]
+    if (!isRecord(result) || result.ip !== device.ip || result.mac !== device.mac || typeof result.responded !== 'boolean') {
+      throw new Error('The discovery service returned invalid device status results.')
+    }
+    return {
+      ...device,
+      status: result.responded ? 'Online' as const : device.status === 'Not seen' ? 'Not seen' as const : 'Unknown' as const,
+      lastSeen: result.responded ? checkedAt : device.lastSeen,
+    }
+  })
+  return { ...snapshot, devices }
+}
+
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('homefield-discovery', 1)

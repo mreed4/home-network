@@ -53,6 +53,12 @@
 .device-panel {
   overflow: hidden;
 }
+.device-footnote {
+  margin: 12px 0 0;
+  color: var(--color-muted-text-light);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-1-6);
+}
 .table-controls {
   display: flex;
   align-items: center;

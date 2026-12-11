@@ -398,6 +398,7 @@
 .theme-dark .event-row {
   border-color: var(--color-border-dark);
 }
+.theme-dark .device-footnote,
 .theme-dark .events-footnotes,
 .theme-dark .event-row time,
 .theme-dark .event-labels {
