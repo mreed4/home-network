@@ -381,6 +381,60 @@ h1 {
 }
 .intro h1 {
   margin-top: 0;
+  margin-bottom: 0;
+}
+.network-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 9px;
+  min-width: 0;
+}
+.internet-status-dot {
+  position: relative;
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-blue-079);
+}
+.internet-status-dot[data-state="reachable"],
+.internet-status-dot[data-state="unreachable"] {
+  background: currentColor;
+}
+.internet-status-dot[data-state="reachable"] {
+  color: var(--color-green-004);
+}
+.internet-status-dot[data-state="unreachable"] {
+  color: var(--color-red-006);
+}
+.internet-status-dot[data-state="reachable"]::after,
+.internet-status-dot[data-state="unreachable"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px 3px currentColor;
+  filter: blur(3px);
+  opacity: 0.45;
+  animation: internet-status-glow 2.4s ease-in-out infinite;
+}
+@keyframes internet-status-glow {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.15);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .internet-status-dot[data-state="reachable"]::after,
+  .internet-status-dot[data-state="unreachable"]::after {
+    animation: none;
+  }
 }
 .intro p,
 .section-heading p {

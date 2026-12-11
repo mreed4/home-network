@@ -66,6 +66,7 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
       </div>
       <NetworkIntro
         key={selectedNetwork}
+        internetStatus={internetStatus}
         showScanControls={activeTab === 'overview' || activeTab === 'devices'}
         speedTest={activeTab === 'speed' || activeTab === 'overview' ? speedHistory : undefined}
         internetError={internetStatus.networkConnected ? internetStatus.error : null}

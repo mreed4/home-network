@@ -35,3 +35,10 @@
   --line-height-1-6: 1.6;
   --line-height-16px: 16px;
 }
+
+.stat-footer,
+.map-caption,
+.speed-note,
+.events-footnotes {
+  font-style: italic;
+}

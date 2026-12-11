@@ -5,28 +5,46 @@ import useNoticeDismissal from '../hooks/useNoticeDismissal'
 import ScanProgress from './ScanProgress'
 import SpeedTestAction from './SpeedTestAction'
 import type useSpeedHistory from '../hooks/useSpeedHistory'
+import type useInternetStatus from '../hooks/useInternetStatus'
 
 type Props = {
+  internetStatus: ReturnType<typeof useInternetStatus>
   showScanControls?: boolean
   internetError?: string | null
   peopleAction?: ReactNode
   speedTest?: Pick<ReturnType<typeof useSpeedHistory>, 'testing' | 'canRunManual' | 'nextManualCheckAt' | 'runManualTest' | 'lastError' | 'dismissError'>
 }
 
-function NetworkIntro({ showScanControls = true, speedTest, internetError = null, peopleAction }: Props) {
+function NetworkIntro({ internetStatus, showScanControls = true, speedTest, internetError = null, peopleAction }: Props) {
   const { discovery, selectedNetwork, selectionError, routerVisibilityError } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
+  const internetState = isDummy ? 'sample' : !internetStatus.networkConnected ? 'unreachable' : internetStatus.state
+  const internetLabel = !isDummy && !internetStatus.networkConnected ? 'Browser reports no network connection' : {
+    sample: 'Internet status unavailable in demo mode',
+    checking: 'Checking internet connectivity',
+    reachable: 'Internet connectivity endpoint reachable',
+    unreachable: 'Internet connectivity endpoint unreachable',
+    unknown: 'Internet connectivity check unavailable',
+  }[internetState]
+  const internetMessage = internetError ?? (!isDummy && internetStatus.networkConnected && internetStatus.state === 'unreachable'
+    ? 'Internet access or the connectivity endpoint may be blocked.'
+    : null)
   const noticeKey = JSON.stringify(isDummy ? ['dummy', null, null] : ['actual', discovery.snapshot?.networkKey ?? null, discovery.snapshot?.scannedAt ?? null])
   const notice = useNoticeDismissal(noticeKey)
-  const internetNotice = useNoticeDismissal(JSON.stringify(internetError), 'internet')
+  const internetNotice = useNoticeDismissal(JSON.stringify(internetMessage), 'internet')
   const showSpeedError = !isDummy && !!speedTest?.lastError
-  const showInternetError = !isDummy && !!internetError && !internetNotice.dismissed
+  const showInternetError = !isDummy && !!internetMessage && !internetNotice.dismissed
 
   return (
     <>
       <section className="intro">
         <div>
-          <h1>{isDummy ? 'Dummy network' : discovery.snapshot?.networkName ?? 'Actual network'}</h1>
+          <div className="network-title">
+            <span className="internet-status-dot" data-state={internetState} role="status" title={internetLabel}>
+              <span className="sr-only">{internetLabel}</span>
+            </span>
+            <h1>{isDummy ? 'Dummy network' : discovery.snapshot?.networkName ?? 'Actual network'}</h1>
+          </div>
           <p>A clearer picture of everything on your home network.</p>
         </div>
         {!isDummy && showScanControls && (
@@ -50,7 +68,7 @@ function NetworkIntro({ showScanControls = true, speedTest, internetError = null
         {showSpeedError
           ? <p><strong>Speed test failed:</strong> {speedTest?.lastError} Previous measurements are unchanged. Automatic retry is scheduled.</p>
           : showInternetError
-          ? <p><strong>Internet check:</strong> {internetError}</p>
+          ? <p><strong>Internet check:</strong> {internetMessage}</p>
           : isDummy
           ? <p><strong>You’re exploring a demo.</strong> Devices and network details are examples, not live data.</p>
           : <p><strong>{discovery.snapshot ? 'Showing the last scan.' : 'No scan yet.'}</strong> Results may be incomplete, out of date, or from a different network; scan to check the current network.</p>}

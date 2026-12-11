@@ -84,9 +84,10 @@ the endpoint may be blocked. **Check unavailable** means the local service
 could not perform the check. The result reflects the computer's current route,
 which may use another interface or a VPN. The Dummy network shows a sample
 internet icon without making checks.
-Internet-check service errors appear in the shared dismissible floating notice,
-without moving page content. Dismissing an error is remembered across refreshes
-and repeated polls of the same error; checks and connectivity indicators continue.
+Internet-check service errors and unreachable endpoint warnings appear in the
+shared dismissible floating notice, without moving page content. Dismissal is
+remembered across refreshes and repeated polls of the same warning; checks and
+connectivity indicators continue.
 The device at `192.168.12.1` is marked **Router**; this is a hint based
 on its address, not a confirmed gateway, and the address can be reused.
 Use **Show router** beside **Detect devices** to include or hide it across the dashboard, including
