@@ -291,11 +291,31 @@ footer {
   background: transparent;
   box-shadow: none;
 }
+[role="tabpanel"]:not([hidden]) {
+  --page-enter-distance: 10px;
+  animation: page-enter 180ms ease-out;
+}
+[role="tabpanel"][data-page-direction="backward"]:not([hidden]) {
+  --page-enter-distance: -10px;
+}
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--page-enter-distance));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .dashboard-tabs::before,
   .speed-metric-selector::before,
   .overview-view-selector::before {
     transition: none;
+  }
+  [role="tabpanel"]:not([hidden]) {
+    animation: none;
   }
 }
 .dashboard-tabs a:focus-visible,

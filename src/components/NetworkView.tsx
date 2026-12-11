@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { useNetworkContext } from '../contexts/NetworkContext'
-import { dashboardTabs, readDashboardTab } from '../data/dashboardTabs'
+import { dashboardTabs, readDashboardTab, updateDashboardNavigation } from '../data/dashboardTabs'
+import type { DashboardNavigation } from '../data/dashboardTabs'
 import Breadcrumb from './Breadcrumb'
 import AddPersonForm from './AddPersonForm'
 import DevicesSection from './DevicesSection'
@@ -19,7 +20,8 @@ import useAddPersonForm from '../hooks/useAddPersonForm'
 import useSlidingIndicator from '../hooks/useSlidingIndicator'
 
 function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
-  const [activeTab, setActiveTab] = useState(readDashboardTab)
+  const [navigation, setNavigation] = useState<DashboardNavigation>(() => ({ tab: readDashboardTab(), direction: 'forward' }))
+  const { tab: activeTab, direction } = navigation
   const [overviewView, setOverviewView] = useState<'map' | 'speed'>('map')
   const tabsRef = useSlidingIndicator(activeTab)
   const overviewSelectorRef = useSlidingIndicator(overviewView)
@@ -29,7 +31,10 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
   const addPersonForm = useAddPersonForm()
 
   useEffect(() => {
-    const updateTab = () => setActiveTab(readDashboardTab())
+    const updateTab = () => {
+      const tab = readDashboardTab()
+      setNavigation((current) => updateDashboardNavigation(current, tab))
+    }
     window.addEventListener('hashchange', updateTab)
     updateTab()
     return () => window.removeEventListener('hashchange', updateTab)
@@ -102,7 +107,7 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
         </div>
       )}
       {selectedNetwork === 'actual' && eventLog.error && <p className="storage-notice" role="alert">{eventLog.error}</p>}
-      <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabIndex={0} hidden={activeTab !== 'overview'}>
+      <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabIndex={0} data-page-direction={direction} hidden={activeTab !== 'overview'}>
         <OverviewGrid />
         <div className="overview-feature">
           <div ref={overviewSelectorRef} className="overview-view-selector" role="group" aria-label="Overview view">
@@ -120,20 +125,20 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
         <PeopleSection idPrefix="overview-" />
         <EventsSection idPrefix="overview-" />
       </div>
-      <div id="panel-map" role="tabpanel" aria-labelledby="tab-map" tabIndex={0} hidden={activeTab !== 'map'}>
+      <div id="panel-map" role="tabpanel" aria-labelledby="tab-map" tabIndex={0} data-page-direction={direction} hidden={activeTab !== 'map'}>
         <NetworkMap internetStatus={internetStatus} />
       </div>
-      <div id="panel-speed" role="tabpanel" aria-labelledby="tab-speed" tabIndex={0} hidden={activeTab !== 'speed'}>
+      <div id="panel-speed" role="tabpanel" aria-labelledby="tab-speed" tabIndex={0} data-page-direction={direction} hidden={activeTab !== 'speed'}>
         <SpeedSection history={speedHistory} />
       </div>
-      <div id="panel-devices" role="tabpanel" aria-labelledby="tab-devices" tabIndex={0} hidden={activeTab !== 'devices'}>
+      <div id="panel-devices" role="tabpanel" aria-labelledby="tab-devices" tabIndex={0} data-page-direction={direction} hidden={activeTab !== 'devices'}>
         <OverviewGrid titleId="devices-summary-title" />
         <DevicesSection key={JSON.stringify([selectedNetwork, selectedNetwork === 'actual' ? discovery.snapshot?.networkKey : null])} />
       </div>
-      <div id="panel-people" role="tabpanel" aria-labelledby="tab-people" tabIndex={0} hidden={activeTab !== 'people'}>
+      <div id="panel-people" role="tabpanel" aria-labelledby="tab-people" tabIndex={0} data-page-direction={direction} hidden={activeTab !== 'people'}>
         <PeopleSection showAddPersonForm={false} />
       </div>
-      <div id="panel-events" role="tabpanel" aria-labelledby="tab-events" tabIndex={0} hidden={activeTab !== 'events'}>
+      <div id="panel-events" role="tabpanel" aria-labelledby="tab-events" tabIndex={0} data-page-direction={direction} hidden={activeTab !== 'events'}>
         <EventsSection />
       </div>
     </>
