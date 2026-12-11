@@ -112,9 +112,9 @@ opportunity can use about 240 MB/day plus overhead. The latest 100 completed
 results are kept; failed tests do not become zero-speed samples. History can
 span different connections.
 
-Choose a provider in the speed footnote. MINTernet is the default; the other
-options use example plans, not your actual subscription. Provider comparisons
-are illustrative and may exceed 100%.
+Choose a provider in the speed footnote; your selection is saved in this browser.
+Available providers include MINTernet, Xfinity, Spectrum, and AT&T. Comparisons
+are illustrative, may not match your subscription, and can exceed 100%.
 
 ## Data and privacy
 
