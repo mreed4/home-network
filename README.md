@@ -4,6 +4,16 @@ Homefield is a home-network dashboard built with React, Vite, and a local Node s
 Explore a sample network or scan your own devices, organize them by person and type,
 and view connection events and speed estimates.
 
+## Screenshots
+
+The map in light mode:
+
+![Sample network map in light mode](docs/screenshots/map.png)
+
+The device list in dark mode:
+
+![Sample device list in dark mode](docs/screenshots/devices.png)
+
 ## Get started
 
 Install dependencies and start the local service:
