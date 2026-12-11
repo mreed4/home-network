@@ -1,0 +1,16 @@
+@media (max-width: 650px) {
+  .dashboard-controls {
+    gap: 10px;
+  }
+}
+@media (max-width: 400px) {
+  .dashboard-navigation {
+    gap: 6px;
+  }
+  .breadcrumb span {
+    margin: 0 4px;
+  }
+  .dashboard-controls {
+    gap: 6px;
+  }
+}

@@ -1,0 +1,217 @@
+@media (max-width: 1000px) {
+  .main {
+    width: 90%;
+  }
+  .network-map {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .people-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .controls-menu-trigger {
+    display: inline-flex;
+  }
+  .dashboard-actions-panel {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 20;
+    width: min(280px, 90vw);
+    padding: 16px;
+    border: 1px solid var(--color-control-border-light);
+    border-radius: 14px;
+    background: var(--color-white);
+    box-shadow: 0 12px 30px var(--color-alpha-slate-13);
+  }
+  .dashboard-actions-panel.is-open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .dashboard-actions-panel .dashboard-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .dashboard-actions-panel .network-selector-trigger {
+    width: 100%;
+  }
+  .dashboard-actions-panel .network-selector-trigger > span:nth-child(2) {
+    max-width: none;
+    min-width: 0;
+    flex: 1;
+    text-align: left;
+  }
+  .dashboard-actions-panel .network-options {
+    position: static;
+    width: 100%;
+    margin-top: 8px;
+    box-shadow: none;
+  }
+  .network-map {
+    display: block;
+    padding: 24px 0;
+  }
+  .internet-link,
+  .internet-link-unreachable,
+  .internet-link-checking,
+  .internet-link-unknown,
+  .internet-link-sample {
+    --network-flow-direction: to bottom;
+    --network-flow-head: 1px 21px;
+    --network-flow-x: 0px;
+    --network-flow-y: 90px;
+    width: 2px;
+    height: 24px;
+    margin-left: 37px;
+    border-top: 0;
+    border-left: 2px dashed var(--color-neutral-003);
+  }
+  .internet-link-reachable,
+  .internet-link-sample {
+    border: 0;
+  }
+  .internet-link-unreachable {
+    border-left: 2px dashed var(--color-red-006);
+  }
+  .map-connector {
+    --network-flow-direction: to bottom;
+    --network-flow-head: 1px 21px;
+    --network-flow-x: 0px;
+    --network-flow-y: 90px;
+    height: 24px;
+    width: 2px;
+    min-width: 0;
+    margin-left: 37px;
+  }
+  .group-nodes {
+    padding-left: 61px;
+  }
+  .group-nodes::before {
+    left: 37px;
+    top: 0;
+  }
+  .individual-nodes {
+    margin-top: 0;
+  }
+}
+@media (max-width: 650px) {
+  .speed-metrics {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-tabs,
+  .speed-metric-selector {
+    display: none;
+  }
+  .dashboard-page-menu,
+  .speed-metric-menu {
+    display: flex;
+  }
+  .speed-metric-menu {
+    width: 100%;
+  }
+  .event-row {
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+  }
+  .event-row time {
+    flex-basis: auto;
+  }
+  .dashboard-navigation {
+    margin: 24px 0;
+  }
+  .intro {
+    align-items: start;
+    flex-direction: column;
+  }
+  .scan-action {
+    width: 100%;
+  }
+  .intro-people-action {
+    width: 100%;
+  }
+  h1 {
+    font-size: var(--font-size-30);
+  }
+  .overview-grid {
+    gap: 8px;
+  }
+  .summary-card {
+    padding: 15px 11px;
+  }
+  .card-label {
+    font-size: var(--font-size-8);
+    letter-spacing: var(--letter-spacing-compact);
+  }
+  .small-icon {
+    width: 27px;
+    height: 27px;
+  }
+  .stat-number {
+    font-size: var(--font-size-26);
+  }
+  .stat-number span {
+    font-size: var(--font-size-10);
+  }
+  .stat-footer {
+    font-size: var(--font-size-10);
+    line-height: var(--line-height-1-4);
+  }
+  .network-card {
+    padding: 0 17px;
+  }
+  .section-heading h2 {
+    font-size: var(--font-size-19);
+  }
+  .section-tag {
+    display: none;
+  }
+  .group-nodes {
+    gap: 8px;
+  }
+  .people-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .person-card {
+    padding: 12px;
+  }
+  .speed-metric {
+    padding: 14px;
+  }
+  .speed-value {
+    font-size: var(--font-size-24);
+    overflow-wrap: anywhere;
+  }
+  .device-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .device-heading-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .search-wrap {
+    width: 100%;
+  }
+  .table-controls {
+    padding: 14px;
+  }
+  th,
+  td {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  footer {
+    flex-direction: column;
+  }
+  .map-caption {
+    font-size: var(--font-size-9);
+  }
+}

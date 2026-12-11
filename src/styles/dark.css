@@ -1,0 +1,442 @@
+.theme-dark {
+  min-height: 100vh;
+  background: var(--color-canvas-dark);
+  color: var(--color-blue-138);
+}
+.theme-dark .breadcrumb {
+  color: var(--color-blue-070);
+}
+.theme-dark .breadcrumb strong {
+  color: var(--color-blue-113);
+}
+.theme-dark .breadcrumb span {
+  color: var(--color-blue-035);
+}
+.theme-dark .dashboard-tabs,
+.theme-dark .speed-metric-selector,
+.theme-dark .overview-view-selector {
+  border-color: var(--color-border-dark);
+  background: var(--color-blue-002);
+}
+.theme-dark .dashboard-tabs a,
+.theme-dark .speed-metric-selector button,
+.theme-dark .overview-view-selector button {
+  color: var(--color-blue-104);
+}
+.theme-dark .dashboard-tabs a:hover,
+.theme-dark .speed-metric-selector button:hover,
+.theme-dark .overview-view-selector button:hover {
+  background: var(--color-action-dark);
+}
+.theme-dark .dashboard-tabs a[aria-selected="true"],
+.theme-dark .speed-metric-selector button[aria-pressed="true"],
+.theme-dark .overview-view-selector button[aria-pressed="true"] {
+  background: var(--color-blue-026);
+  box-shadow: 0 2px 8px var(--color-alpha-black-24);
+  color: var(--color-blue-125);
+}
+.theme-dark .dashboard-tabs a:focus-visible,
+.theme-dark .overview-view-selector button:focus-visible,
+.theme-dark .dashboard-page-menu select:focus-visible,
+.theme-dark .breadcrumb a:focus-visible,
+.theme-dark [role="tabpanel"]:focus-visible {
+  outline-color: var(--color-blue-095);
+}
+.theme-dark .dashboard-page-menu,
+.theme-dark .speed-metric-menu {
+  color: var(--color-muted-text-dark);
+}
+.theme-dark .dashboard-page-menu select,
+.theme-dark .speed-metric-menu select {
+  background: var(--color-control-surface-dark);
+  border-color: var(--color-control-border-dark);
+  color: var(--color-control-text-dark);
+  color-scheme: dark;
+}
+.theme-dark .network-selector-trigger {
+  background: var(--color-control-surface-dark);
+  border-color: var(--color-control-border-dark);
+  color: var(--color-control-text-dark);
+}
+.theme-dark .controls-menu-trigger {
+  background: var(--color-control-surface-dark);
+  border-color: var(--color-control-border-dark);
+  color: var(--color-control-text-dark);
+}
+.theme-dark .dashboard-actions-panel {
+  border-color: var(--color-border-dark);
+}
+@media (max-width: 900px) {
+  .theme-dark .dashboard-actions-panel {
+    background: var(--color-surface-dark);
+    box-shadow: 0 12px 30px var(--color-alpha-black-35);
+  }
+}
+.theme-dark .network-selector-trigger:hover,
+.theme-dark .network-option:hover,
+.theme-dark .network-option.selected {
+  background: var(--color-action-dark);
+}
+.theme-dark .network-selector-dot {
+  background: var(--color-blue-075);
+}
+.theme-dark .network-options {
+  background: var(--color-surface-dark);
+  border-color: var(--color-blue-027);
+  box-shadow: 0 12px 30px var(--color-alpha-black-35);
+}
+.theme-dark .network-options-heading,
+.theme-dark .network-option-text small {
+  color: var(--color-blue-088);
+}
+.theme-dark .network-option {
+  color: var(--color-blue-114);
+}
+.theme-dark .network-option-icon {
+  background: var(--color-blue-018);
+  color: var(--color-blue-109);
+}
+.theme-dark .network-option-text strong {
+  color: var(--color-strong-text-dark);
+}
+.theme-dark button:focus-visible,
+.theme-dark input:focus-visible {
+  outline-color: var(--color-focus-dark);
+}
+.theme-dark .eyebrow {
+  color: var(--color-blue-100);
+}
+.theme-dark .eyebrow-line {
+  background: var(--color-blue-067);
+}
+.theme-dark .intro p,
+.theme-dark .section-heading p {
+  color: var(--color-blue-096);
+}
+.theme-dark .scan-notice {
+  background: var(--color-blue-007);
+  border-color: var(--color-blue-025);
+  color: var(--color-blue-115);
+}
+.theme-dark .scan-notice svg {
+  color: var(--color-blue-095);
+}
+.theme-dark .scan-notice strong {
+  color: var(--color-blue-124);
+}
+.theme-dark .discovery-status {
+  color: var(--color-blue-104);
+}
+.theme-dark .discovery-button {
+  border-color: var(--color-blue-040);
+  background: var(--color-action-dark);
+  color: var(--color-blue-125);
+}
+.theme-dark .discovery-button:hover:not(:disabled) {
+  background: var(--color-blue-028);
+}
+.theme-dark .router-toggle-track {
+  background: var(--color-blue-043);
+}
+.theme-dark .router-toggle {
+  color: var(--color-blue-104);
+}
+.theme-dark .router-toggle[aria-checked="true"] .router-toggle-track {
+  background: var(--color-blue-045);
+}
+.theme-dark .summary-card,
+.theme-dark .network-card,
+.theme-dark .device-panel {
+  background: var(--color-surface-dark);
+  border-color: var(--color-border-dark);
+  box-shadow: 0 6px 22px var(--color-alpha-black-14);
+}
+.theme-dark .card-label {
+  color: var(--color-blue-092);
+}
+.theme-dark .small-icon {
+  background: var(--color-blue-014);
+  color: var(--color-blue-097);
+}
+.theme-dark .small-icon.muted-icon {
+  background: var(--color-blue-010);
+  color: var(--color-blue-069);
+}
+.theme-dark .stat-number {
+  color: var(--color-blue-144);
+}
+.theme-dark .stat-number span,
+.theme-dark .stat-footer {
+  color: var(--color-blue-090);
+}
+.theme-dark .section-tag {
+  background: var(--color-blue-009);
+  border-color: var(--color-blue-029);
+  color: var(--color-blue-112);
+}
+.theme-dark .network-item-icon {
+  background: var(--color-blue-018);
+  border-color: var(--color-blue-033);
+  color: var(--color-blue-109);
+}
+.theme-dark .internet-checking .internet-icon,
+.theme-dark .internet-unknown .internet-icon,
+.theme-dark .internet-sample .internet-icon {
+  background: var(--color-blue-017);
+  border-color: var(--color-blue-032);
+  color: var(--color-blue-108);
+}
+.theme-dark .internet-unreachable .internet-icon {
+  background: var(--color-red-002);
+  border-color: var(--color-red-003);
+  color: var(--color-error-dark);
+}
+.theme-dark .internet-node.internet-unreachable small,
+.theme-dark .internet-error-notice {
+  color: var(--color-error-dark);
+}
+.theme-dark .internet-link {
+  border-color: var(--color-blue-083);
+}
+.theme-dark .internet-link-checking,
+.theme-dark .internet-link-unknown,
+.theme-dark .internet-link-sample {
+  border-color: var(--color-blue-056);
+}
+.theme-dark .internet-link-unreachable {
+  border-color: var(--color-red-008);
+}
+.theme-dark .network-item strong {
+  color: var(--color-blue-122);
+}
+.theme-dark .network-item small {
+  color: var(--color-muted-text-dark);
+}
+.theme-dark .map-connector {
+  background-color: var(--color-map-link-dark);
+}
+.theme-dark .group-nodes::before {
+  background-color: var(--color-map-link-dark);
+}
+.theme-dark .group-node::before {
+  background-color: var(--color-map-link-dark);
+}
+.theme-dark .network-map {
+  --network-flow-color: var(--color-green-010);
+}
+.theme-dark .internet-link-reachable,
+.theme-dark .internet-link-sample {
+  background-color: var(--color-map-link-dark);
+}
+.theme-dark .network-item {
+  background: var(--color-blue-006);
+  border-color: var(--color-blue-023);
+}
+.theme-dark .sage {
+  background: var(--color-blue-012);
+  color: var(--color-blue-101);
+}
+.theme-dark .blue {
+  background: var(--color-action-dark);
+  color: var(--color-blue-110);
+}
+.theme-dark .peach {
+  background: var(--color-violet-001);
+  color: var(--color-violet-004);
+}
+.theme-dark .lavender {
+  background: var(--color-blue-022);
+  color: var(--color-blue-118);
+}
+.theme-dark .map-caption {
+  color: var(--color-blue-086);
+}
+.theme-dark .add-person-form label {
+  color: var(--color-control-text-dark);
+}
+.theme-dark .add-person-controls input {
+  background: var(--color-control-surface-dark);
+  border-color: var(--color-control-border-dark);
+  color: var(--color-strong-text-dark);
+}
+.theme-dark .person-card {
+  background: var(--color-surface-dark);
+  border-color: var(--color-border-dark);
+  box-shadow: 0 6px 22px var(--color-alpha-black-14);
+}
+.theme-dark .person-avatar {
+  background: var(--color-action-dark);
+  color: var(--color-blue-114);
+}
+.theme-dark .person-card strong {
+  color: var(--color-strong-text-dark);
+}
+.theme-dark .person-card small {
+  color: var(--color-blue-088);
+}
+.theme-dark .storage-notice {
+  background: var(--color-red-001);
+  border-color: var(--color-amber-001);
+  color: var(--color-amber-003);
+}
+.theme-dark .device-count {
+  background: var(--color-action-dark);
+  color: var(--color-blue-114);
+}
+.theme-dark .search-wrap {
+  background: var(--color-blue-004);
+  border-color: var(--color-blue-027);
+  color: var(--color-blue-105);
+}
+.theme-dark .search-wrap input {
+  color: var(--color-blue-134);
+}
+.theme-dark .search-wrap input::placeholder {
+  color: var(--color-blue-072);
+}
+.theme-dark .search-wrap:focus-within {
+  outline-color: var(--color-focus-dark);
+}
+.theme-dark .table-controls {
+  border-color: var(--color-blue-020);
+}
+.theme-dark .filters label {
+  color: var(--color-blue-085);
+}
+.theme-dark .filters select,
+.theme-dark .reset-filters {
+  background: var(--color-blue-004);
+  border-color: var(--color-blue-027);
+  color: var(--color-strong-text-dark);
+}
+.theme-dark .sort-header:hover {
+  color: var(--color-blue-114);
+}
+.theme-dark .results-count {
+  color: var(--color-blue-085);
+}
+.theme-dark th {
+  background: var(--color-blue-005);
+  color: var(--color-blue-094);
+}
+.theme-dark td {
+  border-color: var(--color-blue-019);
+  color: var(--color-blue-107);
+}
+.theme-dark .device-icon {
+  background: var(--color-blue-013);
+  color: var(--color-blue-098);
+}
+.theme-dark .device-name strong {
+  color: var(--color-strong-text-dark);
+}
+.theme-dark .device-badge {
+  background: var(--color-action-dark);
+  color: var(--color-blue-114);
+}
+.theme-dark .rename-device-button,
+.theme-dark .rename-device-form button {
+  color: var(--color-blue-088);
+}
+.theme-dark .rename-device-button:hover:not(:disabled),
+.theme-dark .rename-device-form button:hover:not(:disabled) {
+  background: var(--color-action-dark);
+  color: var(--color-strong-text-dark);
+}
+.theme-dark .rename-device-form input {
+  border-color: var(--color-blue-040);
+  background: var(--color-blue-004);
+  color: var(--color-strong-text-dark);
+}
+.theme-dark .rename-device-form .rename-device-save {
+  color: var(--color-green-012);
+}
+.theme-dark .device-name small {
+  color: var(--color-blue-088);
+}
+.theme-dark .device-name .rename-device-error {
+  color: var(--color-error-dark);
+}
+.theme-dark .ip-address {
+  color: var(--color-blue-111);
+}
+.theme-dark .person-select {
+  background: var(--color-blue-004);
+  border-color: var(--color-blue-027);
+  color: var(--color-strong-text-dark);
+}
+.theme-dark .status.online {
+  background: var(--color-blue-011);
+  color: var(--color-green-012);
+}
+.theme-dark .status.offline,
+.theme-dark .status.unknown,
+.theme-dark .status.not-seen {
+  background: var(--color-blue-016);
+  color: var(--color-blue-106);
+}
+.theme-dark .empty-state {
+  color: var(--color-blue-104);
+}
+.theme-dark footer {
+  color: var(--color-blue-071);
+}
+.theme-dark .footer-mark {
+  color: var(--color-blue-093);
+}
+.theme-dark .events-panel {
+  background: var(--color-surface-dark);
+  border-color: var(--color-border-dark);
+}
+.theme-dark .event-row {
+  border-color: var(--color-border-dark);
+}
+.theme-dark .events-footnotes,
+.theme-dark .event-row time,
+.theme-dark .event-labels {
+  color: var(--color-muted-text-dark);
+}
+.theme-dark .event-source {
+  background: var(--color-action-dark);
+  color: var(--color-blue-113);
+}
+.theme-dark .event-error .event-content > p {
+  color: var(--color-error-dark);
+}
+.theme-dark .map-device-group h3 {
+  color: var(--color-muted-text-dark);
+}
+.theme-dark .speed-metric {
+  background: var(--color-surface-dark);
+  border-color: var(--color-border-dark);
+}
+.theme-dark .speed-note,
+.theme-dark .speed-history-heading,
+.theme-dark .speed-metric h3,
+.theme-dark .speed-value span,
+.theme-dark .speed-average,
+.theme-dark .speed-reference {
+  color: var(--color-muted-text-dark);
+}
+.theme-dark .speed-bar {
+  background: var(--color-blue-084);
+}
+.theme-dark .speed-bars[data-metric="uploadMbps"] .speed-bar {
+  background: var(--color-violet-003);
+}
+.theme-dark .speed-bars[data-metric="latencyMs"] .speed-bar {
+  background: var(--color-green-011);
+}
+.theme-dark .speed-bars {
+  border-color: var(--color-border-dark);
+}
+.theme-dark .speed-average-line {
+  border-color: var(--color-blue-116);
+}
+.theme-dark .speed-average-label {
+  background: var(--color-canvas-dark);
+  color: var(--color-blue-116);
+}
+.theme-dark .speed-note a {
+  color: var(--color-blue-113);
+}

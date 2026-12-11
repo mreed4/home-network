@@ -220,3 +220,9 @@ Devices without a MAC address are identified by their IP address, which can
 change or be reused; their assignments and types may need to be updated after a scan.
 
 Run focused tests with `pnpm test tests/path-to-test`.
+
+Styles are imported in order from `src/style.css`. Shared color and typography
+tokens live in `src/styles/colors.css` and `src/styles/typography.css`; component,
+responsive, and dark-theme rules are split into the other files in that directory.
+Keep the import order when editing the styles so responsive and theme overrides
+retain their precedence.

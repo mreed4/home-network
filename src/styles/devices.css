@@ -1,0 +1,299 @@
+.devices-section {
+  margin-top: 42px;
+}
+.device-heading {
+  align-items: end;
+}
+.device-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.device-count {
+  font-family: var(--font-family-detail);
+  font-size: var(--font-size-11);
+  letter-spacing: var(--letter-spacing-normal);
+  vertical-align: 3px;
+  background: var(--color-green-016);
+  color: var(--color-green-005);
+  border-radius: 20px;
+  padding: 4px 8px;
+  margin-left: 4px;
+}
+.search-wrap {
+  width: 235px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--color-green-015);
+  background: var(--color-white);
+  border-radius: 9px;
+  padding: 0 12px;
+  color: var(--color-neutral-005);
+}
+.search-wrap input {
+  width: 100%;
+  height: 39px;
+  border: 0;
+  background: transparent;
+  color: var(--color-green-001);
+  font-size: var(--font-size-12);
+  outline: none;
+}
+.search-wrap:focus-within {
+  outline: 2px solid var(--color-focus-light);
+  outline-offset: 2px;
+}
+.search-wrap input:focus-visible {
+  outline: none;
+}
+.search-wrap input::placeholder {
+  color: var(--color-neutral-008);
+}
+.device-panel {
+  overflow: hidden;
+}
+.table-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--color-green-018);
+}
+.filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.filter-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+.filters label {
+  color: var(--color-muted-text-light);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-600);
+}
+.filters select,
+.reset-filters {
+  padding: 7px 9px;
+  border: 1px solid var(--color-blue-121);
+  border-radius: 7px;
+  background: var(--color-white);
+  color: var(--color-blue-042);
+  font-size: var(--font-size-12);
+}
+.filters select {
+  min-width: 0;
+  max-width: 100%;
+}
+.sort-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.sort-header:hover {
+  color: var(--color-blue-036);
+}
+.results-count {
+  color: var(--color-neutral-007);
+  letter-spacing: var(--letter-spacing-normal);
+  font-weight: var(--font-weight-500);
+}
+.table-scroll {
+  position: relative;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  min-width: 900px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+th {
+  background: var(--color-green-021);
+  color: var(--color-neutral-006);
+  font-size: var(--font-size-9);
+  padding: 13px 22px;
+}
+th:first-child {
+  width: 34%;
+}
+th:nth-child(2),
+th:nth-child(3) {
+  width: 18%;
+}
+th:nth-child(4) {
+  width: 17%;
+}
+th:nth-child(5) {
+  width: 13%;
+}
+td {
+  padding: 13px 22px;
+  border-top: 1px solid var(--color-hover-light);
+  font-size: var(--font-size-12);
+  color: var(--color-muted-text-light);
+}
+tbody tr:first-child td {
+  border-top: 0;
+}
+.device-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.device-name > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.device-icon {
+  background: var(--color-blue-142);
+  color: var(--color-blue-076);
+}
+.device-name strong {
+  display: block;
+  color: var(--color-strong-text-light);
+  font-size: var(--font-size-12);
+}
+.device-name-heading {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.device-badge {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 20px;
+  background: var(--color-green-017);
+  color: var(--color-green-003);
+  font-size: var(--font-size-10);
+  font-weight: var(--font-weight-700);
+}
+.rename-device-button,
+.rename-device-form button {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-blue-053);
+}
+.rename-device-button:hover:not(:disabled),
+.rename-device-form button:hover:not(:disabled) {
+  background: var(--color-blue-135);
+  color: var(--color-blue-036);
+}
+.rename-device-form {
+  position: absolute;
+  left: -7px;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.device-name-heading.is-editing > :not(.rename-device-form) {
+  visibility: hidden;
+}
+.rename-device-form input {
+  width: 180px;
+  height: 28px;
+  min-width: 0;
+  padding: 0 6px;
+  border: 1px solid var(--color-blue-121);
+  border-radius: 6px;
+  color: var(--color-blue-037);
+  background: var(--color-white);
+  font-size: var(--font-size-12);
+  font-weight: var(--font-weight-700);
+}
+.rename-device-form input:focus-visible {
+  outline-width: 1px;
+  outline-offset: 0;
+}
+.rename-device-form .rename-device-save {
+  color: var(--color-green-002);
+}
+.device-name small {
+  display: block;
+  color: var(--color-neutral-004);
+  font-size: var(--font-size-11);
+  margin-top: 4px;
+}
+.device-name .rename-device-error {
+  color: var(--color-red-004);
+}
+.ip-address {
+  color: var(--color-neutral-001);
+  font-variant-numeric: tabular-nums;
+}
+.mac-address {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--font-size-11);
+}
+.person-select {
+  width: 100%;
+  max-width: 145px;
+  border: 1px solid var(--color-blue-121);
+  border-radius: 7px;
+  padding: 7px 25px 7px 9px;
+  background: var(--color-white);
+  color: var(--color-blue-037);
+  font-size: var(--font-size-11);
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 20px;
+  padding: 6px 9px;
+  font-size: var(--font-size-10);
+  font-weight: var(--font-weight-700);
+}
+.status span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status.online {
+  color: var(--color-green-006);
+  background: var(--color-green-019);
+}
+.status.offline,
+.status.unknown,
+.status.not-seen {
+  color: var(--color-neutral-002);
+  background: var(--color-green-020);
+}
+.empty-state {
+  text-align: center;
+  padding: 35px;
+  color: var(--color-blue-068);
+  font-size: var(--font-size-13);
+}
