@@ -16,6 +16,8 @@ filters and unfinished forms within each view; Overview and dedicated pages have
 beside the network heading on desktop and below it on mobile. At 650px and
 below, a native **Page** dropdown replaces the tab row. It follows direct
 links and browser Back/Forward, while desktop keeps the full tabs.
+Desktop page, Overview, and speed-metric selectors animate their active indicator;
+reduced-motion settings disable that animation.
 On **People**, the name field and **Add person** button appear beside the network
 heading on desktop and below it on mobile; Overview keeps its own inline form.
 At 900px and below, a **Controls** button opens a compact panel for

@@ -16,10 +16,13 @@ import SpeedSection from './SpeedSection'
 import useSpeedHistory from '../hooks/useSpeedHistory'
 import useInternetStatus from '../hooks/useInternetStatus'
 import useAddPersonForm from '../hooks/useAddPersonForm'
+import useSlidingIndicator from '../hooks/useSlidingIndicator'
 
 function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
   const [activeTab, setActiveTab] = useState(readDashboardTab)
   const [overviewView, setOverviewView] = useState<'map' | 'speed'>('map')
+  const tabsRef = useSlidingIndicator(activeTab)
+  const overviewSelectorRef = useSlidingIndicator(overviewView)
   const { storageError, canRetryAssignments, retryAssignments, categoryError, canRetryCategories, retryCategories, nameError, canRetryNames, retryNames, selectedNetwork, discovery, eventLog } = useNetworkContext()
   const speedHistory = useSpeedHistory(selectedNetwork === 'actual')
   const internetStatus = useInternetStatus(selectedNetwork === 'actual', eventLog.addEvents)
@@ -69,7 +72,7 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
           {dashboardTabs.map((tab) => <option key={tab.id} value={tab.id}>{tab.label}</option>)}
         </select>
       </label>
-      <div className="dashboard-tabs" role="tablist" aria-label="Network dashboard">
+      <div ref={tabsRef} className="dashboard-tabs" role="tablist" aria-label="Network dashboard">
         {dashboardTabs.map((tab, index) => (
           <a
             key={tab.id}
@@ -102,7 +105,7 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
       <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabIndex={0} hidden={activeTab !== 'overview'}>
         <OverviewGrid />
         <div className="overview-feature">
-          <div className="overview-view-selector" role="group" aria-label="Overview view">
+          <div ref={overviewSelectorRef} className="overview-view-selector" role="group" aria-label="Overview view">
             <button type="button" aria-pressed={overviewView === 'map'} aria-controls="overview-map-view" onClick={() => setOverviewView('map')}>Map</button>
             <button type="button" aria-pressed={overviewView === 'speed'} aria-controls="overview-speed-view" onClick={() => setOverviewView('speed')}>Speed</button>
           </div>

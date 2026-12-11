@@ -6,6 +6,7 @@ import { minternetSources, minternetSpeeds } from '../data/minternet'
 import type useSpeedHistory from '../hooks/useSpeedHistory'
 import SpeedHistoryChart from './SpeedHistoryChart'
 import SpeedTestAction from './SpeedTestAction'
+import useSlidingIndicator from '../hooks/useSlidingIndicator'
 
 const metrics = [
   { value: 'downloadMbps', label: 'Download' },
@@ -17,6 +18,7 @@ function SpeedSection({ history, idPrefix = '', showManualTest = false }: { hist
   const { selectedNetwork } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
   const [metric, setMetric] = useState<SpeedMetric>('downloadMbps')
+  const metricSelectorRef = useSlidingIndicator(metric, !isDummy)
   const latest = history.samples.at(-1)
   const measurementCount = history.samples.filter((sample) => sample[metric] !== undefined).length
 
@@ -65,7 +67,7 @@ function SpeedSection({ history, idPrefix = '', showManualTest = false }: { hist
               {metrics.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
           </label>
-          <div className="speed-metric-selector" role="group" aria-label="Speed history metric">
+          <div ref={metricSelectorRef} className="speed-metric-selector" role="group" aria-label="Speed history metric">
             {metrics.map((option) => (
               <button key={option.value} type="button" aria-pressed={metric === option.value} onClick={() => setMetric(option.value)}>{option.label}</button>
             ))}

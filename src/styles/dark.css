@@ -15,6 +15,8 @@
 .theme-dark .dashboard-tabs,
 .theme-dark .speed-metric-selector,
 .theme-dark .overview-view-selector {
+  --indicator-background: var(--color-blue-026);
+  --indicator-shadow: 0 2px 8px var(--color-alpha-black-24);
   border-color: var(--color-border-dark);
   background: var(--color-blue-002);
 }
@@ -28,11 +30,15 @@
 .theme-dark .overview-view-selector button:hover {
   background: var(--color-action-dark);
 }
+.theme-dark .dashboard-tabs[data-indicator-ready] a[aria-selected="true"],
+.theme-dark .speed-metric-selector[data-indicator-ready] button[aria-pressed="true"],
+.theme-dark .overview-view-selector[data-indicator-ready] button[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+}
 .theme-dark .dashboard-tabs a[aria-selected="true"],
 .theme-dark .speed-metric-selector button[aria-pressed="true"],
 .theme-dark .overview-view-selector button[aria-pressed="true"] {
-  background: var(--color-blue-026);
-  box-shadow: 0 2px 8px var(--color-alpha-black-24);
   color: var(--color-blue-125);
 }
 .theme-dark .dashboard-tabs a:focus-visible,

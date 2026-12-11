@@ -224,6 +224,10 @@ footer {
 .dashboard-tabs,
 .speed-metric-selector,
 .overview-view-selector {
+  --indicator-background: var(--color-white);
+  --indicator-shadow: 0 2px 6px var(--color-alpha-slate-12);
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   max-width: 100%;
   gap: 4px;
@@ -236,6 +240,8 @@ footer {
 .dashboard-tabs a,
 .speed-metric-selector button,
 .overview-view-selector button {
+  position: relative;
+  z-index: 1;
   padding: 10px 14px;
   border-radius: 11px;
   color: var(--color-blue-047);
@@ -252,9 +258,45 @@ footer {
 .dashboard-tabs a[aria-selected="true"],
 .speed-metric-selector button[aria-pressed="true"],
 .overview-view-selector button[aria-pressed="true"] {
-  background: var(--color-white);
-  box-shadow: 0 2px 6px var(--color-alpha-slate-12);
+  background: var(--indicator-background);
+  box-shadow: var(--indicator-shadow);
   color: var(--color-blue-036);
+}
+.dashboard-tabs::before,
+.speed-metric-selector::before,
+.overview-view-selector::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  width: var(--indicator-width, 0px);
+  height: var(--indicator-height, 0px);
+  border-radius: 11px;
+  background: var(--indicator-background);
+  box-shadow: var(--indicator-shadow);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(var(--indicator-x, 0px), var(--indicator-y, 0px));
+  transition: transform 200ms ease, width 200ms ease, height 200ms ease;
+}
+.dashboard-tabs[data-indicator-ready]::before,
+.speed-metric-selector[data-indicator-ready]::before,
+.overview-view-selector[data-indicator-ready]::before {
+  opacity: 1;
+}
+.dashboard-tabs[data-indicator-ready] a[aria-selected="true"],
+.speed-metric-selector[data-indicator-ready] button[aria-pressed="true"],
+.overview-view-selector[data-indicator-ready] button[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-tabs::before,
+  .speed-metric-selector::before,
+  .overview-view-selector::before {
+    transition: none;
+  }
 }
 .dashboard-tabs a:focus-visible,
 .dashboard-page-menu select:focus-visible,
