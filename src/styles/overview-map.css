@@ -1,7 +1,5 @@
 .overview-grid {
-  display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
 }
 .summary-card,
 .network-card,

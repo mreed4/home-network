@@ -18,9 +18,7 @@
   line-height: var(--line-height-1-6);
 }
 .speed-metrics {
-  display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
 }
 .speed-metric {
   padding: 20px;

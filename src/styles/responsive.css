@@ -139,7 +139,8 @@
   h1 {
     font-size: var(--font-size-30);
   }
-  .overview-grid {
+  .overview-grid,
+  .speed-metrics {
     gap: 8px;
   }
   .summary-card {

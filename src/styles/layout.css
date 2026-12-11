@@ -242,6 +242,7 @@ footer {
   text-decoration: none;
   font-size: var(--font-size-13);
   font-weight: var(--font-weight-700);
+  line-height: normal;
 }
 .dashboard-tabs a:hover,
 .speed-metric-selector button:hover,
@@ -446,4 +447,9 @@ h1 {
 }
 .overview-section {
   margin-bottom: 20px;
+}
+.overview-grid,
+.speed-metrics {
+  display: grid;
+  gap: 16px;
 }

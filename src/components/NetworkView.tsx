@@ -19,7 +19,7 @@ import useAddPersonForm from '../hooks/useAddPersonForm'
 
 function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
   const [activeTab, setActiveTab] = useState(readDashboardTab)
-  const [overviewView, setOverviewView] = useState<'speed' | 'map'>('speed')
+  const [overviewView, setOverviewView] = useState<'map' | 'speed'>('map')
   const { storageError, canRetryAssignments, retryAssignments, categoryError, canRetryCategories, retryCategories, nameError, canRetryNames, retryNames, selectedNetwork, discovery, eventLog } = useNetworkContext()
   const speedHistory = useSpeedHistory(selectedNetwork === 'actual')
   const internetStatus = useInternetStatus(selectedNetwork === 'actual', eventLog.addEvents)
@@ -103,14 +103,14 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
         <OverviewGrid />
         <div className="overview-feature">
           <div className="overview-view-selector" role="group" aria-label="Overview view">
-            <button type="button" aria-pressed={overviewView === 'speed'} aria-controls="overview-speed-view" onClick={() => setOverviewView('speed')}>Speed</button>
             <button type="button" aria-pressed={overviewView === 'map'} aria-controls="overview-map-view" onClick={() => setOverviewView('map')}>Map</button>
-          </div>
-          <div id="overview-speed-view" hidden={overviewView !== 'speed'}>
-            <SpeedSection idPrefix="overview-" history={speedHistory} showManualTest />
+            <button type="button" aria-pressed={overviewView === 'speed'} aria-controls="overview-speed-view" onClick={() => setOverviewView('speed')}>Speed</button>
           </div>
           <div id="overview-map-view" hidden={overviewView !== 'map'}>
             <NetworkMap idPrefix="overview-" internetStatus={internetStatus} />
+          </div>
+          <div id="overview-speed-view" hidden={overviewView !== 'speed'}>
+            <SpeedSection idPrefix="overview-" history={speedHistory} showManualTest />
           </div>
         </div>
         <DevicesSection idPrefix="overview-list-" key={`overview-${JSON.stringify([selectedNetwork, selectedNetwork === 'actual' ? discovery.snapshot?.networkKey : null])}`} />

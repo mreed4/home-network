@@ -6,8 +6,8 @@ is remembered in localStorage. The dummy network contains fictional devices and
 people; its people, assignments, and device types are saved separately from the
 actual network. The dummy network includes an example **New** device.
 The dashboard has **Overview** (all sections), **Map**, **Speed**, **Devices** (summary and searchable full
-list), **People**, and **Events** tabs. On Overview, switch between Speed and Map below the device summary;
-the device list follows the selected view.
+list), **People**, and **Events** tabs. On Overview, switch between Map and Speed below the device summary.
+Map is shown by default; the device list follows the selected view.
 Breadcrumbs reflect the current tab; **Home** returns
 to Overview. Tabs support arrow keys, Home/End, direct links (`#map`,
 `#speed`, `#devices`, `#people`, `#events`, `#overview`), and browser Back/Forward. Switching tabs preserves
