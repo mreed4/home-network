@@ -16,6 +16,8 @@ import EventsSection from './EventsSection'
 import SpeedSection from './SpeedSection'
 import useSpeedHistory from '../hooks/useSpeedHistory'
 import useInternetStatus from '../hooks/useInternetStatus'
+import useDemoInternet from '../hooks/useDemoInternet'
+import useInternetProvider from '../hooks/useInternetProvider'
 import useAddPersonForm from '../hooks/useAddPersonForm'
 import useSlidingIndicator from '../hooks/useSlidingIndicator'
 
@@ -27,7 +29,9 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
   const overviewSelectorRef = useSlidingIndicator(overviewView)
   const { storageError, canRetryAssignments, retryAssignments, categoryError, canRetryCategories, retryCategories, nameError, canRetryNames, retryNames, selectedNetwork, discovery, eventLog } = useNetworkContext()
   const speedHistory = useSpeedHistory(selectedNetwork === 'actual')
+  const internetProvider = useInternetProvider()
   const internetStatus = useInternetStatus(selectedNetwork === 'actual', eventLog.addEvents)
+  const demoInternet = useDemoInternet()
   const addPersonForm = useAddPersonForm()
 
   useEffect(() => {
@@ -67,6 +71,7 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
       <NetworkIntro
         key={selectedNetwork}
         internetStatus={internetStatus}
+        demoInternetConnected={demoInternet.connected}
         showScanControls={activeTab === 'overview' || activeTab === 'devices'}
         speedTest={activeTab === 'speed' || activeTab === 'overview' ? speedHistory : undefined}
         internetError={internetStatus.networkConnected ? internetStatus.error : null}
@@ -116,10 +121,10 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
             <button type="button" aria-pressed={overviewView === 'speed'} aria-controls="overview-speed-view" onClick={() => setOverviewView('speed')}>Speed</button>
           </div>
           <div id="overview-map-view" hidden={overviewView !== 'map'}>
-            <NetworkMap idPrefix="overview-" internetStatus={internetStatus} />
+            <NetworkMap idPrefix="overview-" internetStatus={internetStatus} demoInternet={demoInternet} />
           </div>
           <div id="overview-speed-view" hidden={overviewView !== 'speed'}>
-            <SpeedSection idPrefix="overview-" history={speedHistory} showManualTest />
+            <SpeedSection idPrefix="overview-" history={speedHistory} internetProvider={internetProvider} showManualTest />
           </div>
         </div>
         <DevicesSection idPrefix="overview-list-" key={`overview-${JSON.stringify([selectedNetwork, selectedNetwork === 'actual' ? discovery.snapshot?.networkKey : null])}`} />
@@ -127,10 +132,10 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
         <EventsSection idPrefix="overview-" />
       </div>
       <div id="panel-map" role="tabpanel" aria-labelledby="tab-map" tabIndex={0} data-page-direction={direction} hidden={activeTab !== 'map'}>
-        <NetworkMap internetStatus={internetStatus} />
+        <NetworkMap internetStatus={internetStatus} demoInternet={demoInternet} />
       </div>
       <div id="panel-speed" role="tabpanel" aria-labelledby="tab-speed" tabIndex={0} data-page-direction={direction} hidden={activeTab !== 'speed'}>
-        <SpeedSection history={speedHistory} />
+        <SpeedSection history={speedHistory} internetProvider={internetProvider} />
       </div>
       <div id="panel-devices" role="tabpanel" aria-labelledby="tab-devices" tabIndex={0} data-page-direction={direction} hidden={activeTab !== 'devices'}>
         <OverviewGrid titleId="devices-summary-title" />

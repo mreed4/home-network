@@ -3,15 +3,16 @@ import { ArrowUpRight, Globe, Router, X } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
 import { deviceGroups, statusLabels } from '../data/devices'
 import type useInternetStatus from '../hooks/useInternetStatus'
+import type useDemoInternet from '../hooks/useDemoInternet'
 import NetworkItem from './NetworkItem'
 
-function NetworkMap({ internetStatus, idPrefix = '' }: { internetStatus: ReturnType<typeof useInternetStatus>; idPrefix?: string }) {
+function NetworkMap({ internetStatus, demoInternet, idPrefix = '' }: { internetStatus: ReturnType<typeof useInternetStatus>; demoInternet: ReturnType<typeof useDemoInternet>; idPrefix?: string }) {
   const { devices, discovery, selectedNetwork } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
   const [showDevices, setShowDevices] = useState(false)
-  const { networkConnected } = internetStatus
-  const internetState = isDummy ? 'sample' : !networkConnected ? 'unreachable' : internetStatus.state
-  const internetLabel = !isDummy && !networkConnected ? 'Network offline' : {
+  const networkConnected = isDummy ? demoInternet.connected : internetStatus.networkConnected
+  const internetState = isDummy ? networkConnected ? 'sample' : 'unreachable' : !networkConnected ? 'unreachable' : internetStatus.state
+  const internetLabel = isDummy && !networkConnected ? 'Simulated outage' : !isDummy && !networkConnected ? 'Network offline' : {
     sample: 'Sample only',
     checking: 'Checking...',
     reachable: 'Reachable',
@@ -29,13 +30,19 @@ function NetworkMap({ internetStatus, idPrefix = '' }: { internetStatus: ReturnT
           <h2 id={`${idPrefix}network-title`}>Your network, mapped out</h2>
           <p>A simple view of the devices online in the last scan.</p>
         </div>
-        <button type="button" className="router-toggle map-device-toggle" role="switch" aria-checked={showDevices} aria-controls={`${idPrefix}network-map`} onClick={() => setShowDevices((shown) => !shown)}>
-          <span className="router-toggle-track" aria-hidden="true"><span /></span>
-          Show devices
-        </button>
+        <div className="map-toggles">
+          {isDummy && <button type="button" className="router-toggle" role="switch" aria-checked={demoInternet.connected} aria-controls={`${idPrefix}network-map`} onClick={demoInternet.toggle}>
+            <span className="router-toggle-track" aria-hidden="true"><span /></span>
+            Demo internet
+          </button>}
+          <button type="button" className="router-toggle" role="switch" aria-checked={showDevices} aria-controls={`${idPrefix}network-map`} onClick={() => setShowDevices((shown) => !shown)}>
+            <span className="router-toggle-track" aria-hidden="true"><span /></span>
+            Show devices
+          </button>
+        </div>
       </div>
       <div className="network-card">
-        <div id={`${idPrefix}network-map`} className="network-map" data-flow={networkConnected ? 'active' : 'stopped'}>
+        <div id={`${idPrefix}network-map`} className="network-map" data-flow={networkConnected && internetState !== 'unreachable' ? 'active' : 'stopped'}>
           <NetworkItem
             className={`internet-node internet-${internetState}`}
             iconClassName="internet-icon"
@@ -44,7 +51,7 @@ function NetworkMap({ internetStatus, idPrefix = '' }: { internetStatus: ReturnT
               {internetState === 'unreachable' && <span className="internet-disconnected"><X size={12} /></span>}
             </>}
             label="Internet"
-            description={<span role="status" title={internetState === 'unreachable' ? networkConnected ? 'The connectivity endpoint may be blocked or unavailable.' : 'Your browser reports no network connection.' : undefined}>{internetLabel}</span>}
+            description={<span role="status" title={internetState === 'unreachable' ? isDummy ? 'This outage is simulated.' : networkConnected ? 'The connectivity endpoint may be blocked or unavailable.' : 'Your browser reports no network connection.' : undefined}>{internetLabel}</span>}
           />
           <div className={`internet-link internet-link-${internetState}`} aria-hidden="true" />
           <NetworkItem

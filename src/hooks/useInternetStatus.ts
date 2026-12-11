@@ -62,7 +62,7 @@ function useInternetStatus(enabled: boolean, addEvents?: (events: readonly Event
         timedOut = true
         controller?.abort()
       }, 7000)
-      setStatus({ state: 'checking', error: null })
+      setStatus((current) => current.state === 'unreachable' ? current : { state: 'checking', error: null })
       try {
         const response = await fetch('/api/internet', {
           method: 'POST',

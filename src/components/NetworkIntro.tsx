@@ -9,17 +9,18 @@ import type useInternetStatus from '../hooks/useInternetStatus'
 
 type Props = {
   internetStatus: ReturnType<typeof useInternetStatus>
+  demoInternetConnected?: boolean
   showScanControls?: boolean
   internetError?: string | null
   peopleAction?: ReactNode
   speedTest?: Pick<ReturnType<typeof useSpeedHistory>, 'testing' | 'canRunManual' | 'nextManualCheckAt' | 'runManualTest' | 'lastError' | 'dismissError'>
 }
 
-function NetworkIntro({ internetStatus, showScanControls = true, speedTest, internetError = null, peopleAction }: Props) {
+function NetworkIntro({ internetStatus, demoInternetConnected = true, showScanControls = true, speedTest, internetError = null, peopleAction }: Props) {
   const { discovery, selectedNetwork, selectionError, routerVisibilityError } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
-  const internetState = isDummy ? 'sample' : !internetStatus.networkConnected ? 'unreachable' : internetStatus.state
-  const internetLabel = !isDummy && !internetStatus.networkConnected ? 'Browser reports no network connection' : {
+  const internetState = isDummy ? demoInternetConnected ? 'sample' : 'unreachable' : !internetStatus.networkConnected ? 'unreachable' : internetStatus.state
+  const internetLabel = isDummy && !demoInternetConnected ? 'Simulated internet outage' : !isDummy && !internetStatus.networkConnected ? 'Browser reports no network connection' : {
     sample: 'Internet status unavailable in demo mode',
     checking: 'Checking internet connectivity',
     reachable: 'Internet connectivity endpoint reachable',

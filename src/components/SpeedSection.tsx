@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { useNetworkContext } from '../contexts/NetworkContext'
 import { averageSpeed, speedHistoryLimit } from '../data/speedHistory'
 import type { SpeedMetric } from '../data/speedHistory'
-import { minternetSources, minternetSpeeds } from '../data/minternet'
+import { internetProviders, isInternetProviderId } from '../data/internetProviders'
 import type useSpeedHistory from '../hooks/useSpeedHistory'
+import type useInternetProvider from '../hooks/useInternetProvider'
 import SpeedHistoryChart from './SpeedHistoryChart'
 import SpeedTestAction from './SpeedTestAction'
 import useSlidingIndicator from '../hooks/useSlidingIndicator'
@@ -14,13 +15,15 @@ const metrics = [
   { value: 'latencyMs', label: 'Latency' },
 ] as const
 
-function SpeedSection({ history, idPrefix = '', showManualTest = false }: { history: ReturnType<typeof useSpeedHistory>; idPrefix?: string; showManualTest?: boolean }) {
+function SpeedSection({ history, internetProvider, idPrefix = '', showManualTest = false }: { history: ReturnType<typeof useSpeedHistory>; internetProvider: ReturnType<typeof useInternetProvider>; idPrefix?: string; showManualTest?: boolean }) {
   const { selectedNetwork } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
   const [metric, setMetric] = useState<SpeedMetric>('downloadMbps')
   const metricSelectorRef = useSlidingIndicator(metric, !isDummy)
   const latest = history.samples.at(-1)
   const measurementCount = history.samples.filter((sample) => sample[metric] !== undefined).length
+  const provider = internetProviders.find((option) => option.id === internetProvider.providerId)
+  if (!provider) throw new Error(`Unknown internet provider: ${internetProvider.providerId}`)
 
   return (
     <section className="speed-section" aria-labelledby={`${idPrefix}speed-title`}>
@@ -34,10 +37,11 @@ function SpeedSection({ history, idPrefix = '', showManualTest = false }: { hist
       </div>
       {isDummy ? <p className="empty-state">Speed tests run only on the Actual network. No tests or actual speed history are shown in Dummy mode.</p> : <>
         {history.storageError && <p className="storage-notice" role="alert">{history.storageError}</p>}
+        {internetProvider.error && <p className="storage-notice" role="alert">{internetProvider.error}</p>}
         <div className="speed-metrics">
           {(['downloadMbps', 'uploadMbps', 'latencyMs'] as const).map((key) => {
             const average = averageSpeed(history.samples, key)
-            const reference = key === 'latencyMs' ? null : minternetSpeeds[key].upper
+            const reference = key === 'latencyMs' ? null : provider[key]
             const value = latest?.[key]
             const unit = key === 'latencyMs' ? 'ms' : 'Mbps'
             return (
@@ -51,11 +55,6 @@ function SpeedSection({ history, idPrefix = '', showManualTest = false }: { hist
             )
           })}
         </div>
-        <p className="speed-note">
-          MINTernet typical speeds: {minternetSpeeds.downloadMbps.lower}-{minternetSpeeds.downloadMbps.upper} Mbps down,
-          {' '}{minternetSpeeds.uploadMbps.lower}-{minternetSpeeds.uploadMbps.upper} Mbps up.
-          {' '}References use the upper ends, not guaranteed maximums. Our lightweight estimates can read low.
-        </p>
         <div className="speed-history-heading">
           <label className="speed-metric-menu">
             <span>Metric</span>
@@ -77,6 +76,16 @@ function SpeedSection({ history, idPrefix = '', showManualTest = false }: { hist
         <p className="speed-note">
           Average of {measurementCount} completed {measurementCount === 1 ? 'test' : 'tests'}.
           {' '}Latest {speedHistoryLimit} tests, newest on the left. Hover or focus a bar for its speed and time.
+          {' '}<label className="speed-provider">Provider{' '}
+            <select value={internetProvider.providerId} onChange={(event) => {
+              const value = event.currentTarget.value
+              if (!isInternetProviderId(value)) throw new Error(`Unknown internet provider: ${value}`)
+              internetProvider.selectProvider(value)
+            }}>
+              {internetProviders.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}
+            </select>
+          </label>{' '}{provider.description}
+          {' '}Other plans and locations vary; this may not match your plan. Our lightweight estimates can read low.
         </p>
         <p className="speed-note" role="status">
           {history.testing ? 'Measuring download, upload and latency...'
@@ -84,12 +93,12 @@ function SpeedSection({ history, idPrefix = '', showManualTest = false }: { hist
           {!history.testing && history.nextCheckAt > 0 && ` Next test: ${new Date(history.nextCheckAt).toLocaleString()}.`}
         </p>
         <details className="speed-note">
-          <summary>Test details and MINTernet sources</summary>
+          <summary>Test details and {provider.name} sources</summary>
           <p>
             Most recent readings are from the latest completed test, not real-time measurements or continuous traffic.
-            {' '}MINTernet's advertised typical ranges are reported by <a href={minternetSources.reported} target="_blank" rel="noreferrer">Michael Saves</a>
-            {' '}and <a href={minternetSources.corroborated} target="_blank" rel="noreferrer">WhistleOut</a> (checked December 10, 2026).
-            {' '}These are reference values, not a guarantee or a hard speed cap; measurements can exceed them.
+            {' '}The {provider.name} reference is based on{' '}
+            {provider.sources.map((source, index) => <span key={source.url}>{index > 0 && ' and '}<a href={source.url} target="_blank" rel="noreferrer">{source.label}</a></span>)}.
+            {' '}These are illustrative reference values, not a guarantee or a hard speed cap; measurements can exceed them.
             {' '}
             Each test uses curl and Cloudflare with up to 2.5 MB of test payload, plus protocol overhead.
             {' '}Automatic tests run hourly (about 60 MB/day); manual tests share a 15-minute cooldown with all tests.

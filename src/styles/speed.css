@@ -104,6 +104,9 @@
   background: var(--color-blue-060);
   border-radius: 2px 2px 0 0;
 }
+.speed-bar-item:not(:first-child) .speed-bar {
+  opacity: 0.55;
+}
 .speed-bars[data-metric="uploadMbps"] .speed-bar {
   background: var(--color-violet-002);
 }
@@ -142,4 +145,17 @@
 }
 .speed-note a {
   color: var(--color-action-light);
+}
+.speed-provider select {
+  max-width: 100%;
+  padding: 3px 6px;
+  border: 1px solid var(--color-control-border-light);
+  border-radius: 6px;
+  background: var(--color-white);
+  color: var(--color-strong-text-light);
+  font: inherit;
+}
+.speed-provider select:focus-visible {
+  outline: 2px solid var(--color-focus-light);
+  outline-offset: 2px;
 }

@@ -54,8 +54,12 @@
   flex-wrap: wrap;
   align-items: center;
 }
-.map-device-toggle {
-  flex-shrink: 0;
+.map-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  max-width: 100%;
 }
 .network-card {
   padding: 0 26px;

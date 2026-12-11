@@ -446,3 +446,12 @@
 .theme-dark .speed-note a {
   color: var(--color-blue-113);
 }
+.theme-dark .speed-provider select {
+  background: var(--color-control-surface-dark);
+  border-color: var(--color-control-border-dark);
+  color: var(--color-control-text-dark);
+  color-scheme: dark;
+}
+.theme-dark .speed-provider select:focus-visible {
+  outline-color: var(--color-focus-dark);
+}

@@ -84,6 +84,9 @@ the endpoint may be blocked. **Check unavailable** means the local service
 could not perform the check. The result reflects the computer's current route,
 which may use another interface or a VPN. The Dummy network shows a sample
 internet icon without making checks.
+The map's **Demo internet** switch simulates an outage only in Dummy mode.
+It is shared between the Map and Overview views, does not affect the real
+connection or event log, and resets when the app is reloaded.
 Internet-check service errors and unreachable endpoint warnings appear in the
 shared dismissible floating notice, without moving page content. Dismissal is
 remembered across refreshes and repeated polls of the same warning; checks and
@@ -106,9 +109,9 @@ while the cards keep their fixed size.
 Green dots with fading trails simulate data flow along 2px connector lines; they are
 decorative, not live traffic measurements. Internet flow is shown only when
 reachable or viewing the sample network. When the browser reports no network
-connection, all flow stops immediately; saved scan results remain visible.
+connection or the internet endpoint is unreachable, all flow stops; saved scan
+results remain visible. An unreachable result is retained during the next check.
 Browser connectivity is a hint, not proof that the scanned LAN is reachable.
-An internet-only failure stops the Internet link but retains local network flow.
 Reduced-motion preferences disable the animation.
 
 ### Low-data speed history
@@ -128,15 +131,16 @@ not become zero-speed samples. Refreshing or switching dashboard tabs does not
 start extra tests. History may span different connections; it describes this
 computer's current route, not necessarily the last scanned network.
 
-Current and average readings are also compared with Home MINTernet's reported
-advertised typical ranges: **133-415 Mbps download** and **12-55 Mbps upload**.
-Percentages use the upper typical values (415/55), **not guaranteed maximums
-or hard caps**, and may exceed 100%. These ranges were cross-checked on
-December 10, 2026 against [Michael Saves](https://michaelsaves.com/internet/mint-home-internet/)
-and [WhistleOut](https://www.whistleout.com/Internet/Guides/mint-5g-home-internet).
-Mint's own product page was not accessible to the research fetch.
-Low-data estimates can underreport actual capacity, so these comparisons
-should not be treated as proof of provider underperformance.
+Choose an internet provider in the speed footnote; the selection is saved in
+this browser and shared by Overview and Speed. MINTernet is the default, with
+reported typical ranges of **133-415 Mbps down** and **12-55 Mbps up**.
+The other providers use explicitly labeled example plans, not a user's actual
+subscription: Xfinity Connect More (400/35 Mbps in select markets), Spectrum
+Internet 500 (500/20 Mbps), and AT&T Fiber 300 (300/300 Mbps), based on 2025
+reports linked in the test details. Plans and speeds vary by location and change
+over time. Percentages use these illustrative references (the upper end for
+MINTernet), not guarantees or hard caps, and can exceed 100%. Low-data
+estimates can underreport capacity and are not proof of provider underperformance.
 
 On the Actual network, the local backend uses the installed **curl** CLI to
 download 2 MB and upload 0.5 MB of synthetic data to Cloudflare's public speed
