@@ -1,7 +1,7 @@
 import { Network, Radio, Wifi } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
 
-function OverviewGrid() {
+function OverviewGrid({ titleId = 'overview-devices-title' }: { titleId?: string }) {
   const { devices, discovery, selectedNetwork } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
   const onlineCount = devices.filter((device) => device.status === 'Online').length
@@ -13,11 +13,11 @@ function OverviewGrid() {
   ]
 
   return (
-    <section className="overview-section" aria-labelledby="overview-devices-title">
+    <section className="overview-section" aria-labelledby={titleId}>
       <div className="section-heading">
         <div>
           <div className="eyebrow">YOUR NETWORK AT A GLANCE</div>
-          <h2 id="overview-devices-title">Devices</h2>
+          <h2 id={titleId}>Devices</h2>
           <p>A quick look at your devices and their last known connection status.</p>
         </div>
       </div>

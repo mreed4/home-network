@@ -21,7 +21,7 @@ const columns: { key: SortKey; label: string }[] = [
   { key: 'status', label: 'STATUS' },
 ]
 
-function DevicesSection() {
+function DevicesSection({ idPrefix = '' }: { idPrefix?: string }) {
   const { devices, people, assignments, assignDevice, canAssign, canSetCategory, setDeviceCategory, canRenameDevice, renameDevice, showRouter } = useNetworkContext()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<DeviceFilter | null>(null)
@@ -93,19 +93,19 @@ function DevicesSection() {
   const editingVisible = editing !== null && filteredDevices.some((device) => device.id === editing.id)
 
   return (
-    <section className="devices-section" aria-labelledby="devices-title">
+    <section className="devices-section" aria-labelledby={`${idPrefix}devices-title`}>
       <div className="section-heading device-heading">
         <div>
           <div className="eyebrow">THE FULL LIST</div>
-          <h2 id="devices-title">Meet your devices <span className="device-count">{devices.length}</span></h2>
-          <p>All the familiar faces on your network, in one place.</p>
+          <h2 id={`${idPrefix}devices-title`}>Device list <span className="device-count">{devices.length}</span></h2>
+          <p>Search, filter, and manage the devices found on your network.</p>
         </div>
         <div className="device-heading-actions">
           <div className="search-wrap">
             <Search size={17} />
-            <label className="sr-only" htmlFor="device-search">Search devices</label>
+            <label className="sr-only" htmlFor={`${idPrefix}device-search`}>Search devices</label>
             <input
-              id="device-search"
+              id={`${idPrefix}device-search`}
               placeholder="Search devices..."
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -117,8 +117,8 @@ function DevicesSection() {
         <div className="table-controls">
           <div className="filters" role="group" aria-label="Filter devices">
             <div className="filter-field">
-              <label htmlFor="filter-status">Status</label>
-              <select id="filter-status" value={filter?.kind === 'status' ? filter.value : ''} onChange={(event) => {
+              <label htmlFor={`${idPrefix}filter-status`}>Status</label>
+              <select id={`${idPrefix}filter-status`} value={filter?.kind === 'status' ? filter.value : ''} onChange={(event) => {
                 const value = event.currentTarget.value
                 if (!value) setFilter(null)
                 else if (value === 'Online' || value === 'Unknown' || value === 'Not seen') setFilter({ kind: 'status', value })
@@ -129,8 +129,8 @@ function DevicesSection() {
               </select>
             </div>
             <div className="filter-field">
-              <label htmlFor="filter-person">Person</label>
-              <select id="filter-person" value={filter?.kind === 'person' ? filter.value : ''} onChange={(event) => {
+              <label htmlFor={`${idPrefix}filter-person`}>Person</label>
+              <select id={`${idPrefix}filter-person`} value={filter?.kind === 'person' ? filter.value : ''} onChange={(event) => {
                 const value = event.currentTarget.value
                 setFilter(value ? { kind: 'person', value } : null)
               }}>
@@ -141,8 +141,8 @@ function DevicesSection() {
               </select>
             </div>
             <div className="filter-field">
-              <label htmlFor="filter-type">Device type</label>
-              <select id="filter-type" value={filter?.kind === 'category' ? filter.value : ''} onChange={(event) => {
+              <label htmlFor={`${idPrefix}filter-type`}>Device type</label>
+              <select id={`${idPrefix}filter-type`} value={filter?.kind === 'category' ? filter.value : ''} onChange={(event) => {
                 const value = event.currentTarget.value
                 if (!value) setFilter(null)
                 else if (isDeviceCategory(value)) setFilter({ kind: 'category', value })
@@ -184,13 +184,13 @@ function DevicesSection() {
                             else renameButtons.current.delete(id)
                           }} disabled={!canRenameDevice || editingVisible} onClick={() => setEditing({ id, name, error: null })} aria-label={`Rename ${name}`} title="Rename device"><Pencil size={14} aria-hidden="true" /></button>
                           {editing?.id === id && <form className="rename-device-form" onSubmit={saveName}>
-                              <label className="sr-only" htmlFor={`name-${id}`}>Custom name for {originalName ?? name}</label>
-                              <input id={`name-${id}`} value={editing.name} maxLength={80} placeholder="Use original name" onChange={(event) => setEditing({ ...editing, name: event.target.value, error: null })} onKeyDown={(event) => {
+                              <label className="sr-only" htmlFor={`${idPrefix}name-${id}`}>Custom name for {originalName ?? name}</label>
+                              <input id={`${idPrefix}name-${id}`} value={editing.name} maxLength={80} placeholder="Use original name" onChange={(event) => setEditing({ ...editing, name: event.target.value, error: null })} onKeyDown={(event) => {
                                 if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
                                   event.preventDefault()
                                   closeEditor()
                                 }
-                              }} aria-describedby={`name-hint-${id}${editing.error ? ` name-error-${id}` : ''}`} disabled={!canRenameDevice} autoFocus />
+                              }} aria-describedby={`${idPrefix}name-hint-${id}${editing.error ? ` ${idPrefix}name-error-${id}` : ''}`} disabled={!canRenameDevice} autoFocus />
                               <button type="submit" className="rename-device-save" disabled={!canRenameDevice} aria-label="Save device name" title="Save name (Enter)"><Check size={16} aria-hidden="true" /></button>
                               <button type="button" onClick={closeEditor} aria-label="Cancel renaming" title="Cancel (Esc)"><X size={16} aria-hidden="true" /></button>
                               {isRouter(ip) && <span className="device-badge" title="Based on IP address; not a confirmed gateway">Router</span>}
@@ -199,16 +199,16 @@ function DevicesSection() {
                         </div>
                         {originalName && originalName !== name && <small>Original: {originalName}</small>}
                         {description && <small>{description}</small>}
-                        {editing?.id === id && <span className="sr-only" id={`name-hint-${id}`}>Original: {originalName ?? name}. Leave blank to restore the original name.</span>}
-                        {editing?.id === id && editing.error && <small className="rename-device-error" id={`name-error-${id}`} role="alert">{editing.error}</small>}
+                        {editing?.id === id && <span className="sr-only" id={`${idPrefix}name-hint-${id}`}>Original: {originalName ?? name}. Leave blank to restore the original name.</span>}
+                        {editing?.id === id && editing.error && <small className="rename-device-error" id={`${idPrefix}name-error-${id}`} role="alert">{editing.error}</small>}
                       </div>
                     </div>
                   </td>
                   <td className="ip-address">{ip}{mac && <small className="mac-address">MAC {mac}</small>}</td>
                   <td>
-                    <label className="sr-only" htmlFor={`type-${id}`}>Device type for {name}</label>
+                    <label className="sr-only" htmlFor={`${idPrefix}type-${id}`}>Device type for {name}</label>
                     <select
-                      id={`type-${id}`}
+                      id={`${idPrefix}type-${id}`}
                       className="person-select"
                       value={category}
                       disabled={!canSetCategory}
@@ -222,9 +222,9 @@ function DevicesSection() {
                     </select>
                   </td>
                   <td>
-                    <label className="sr-only" htmlFor={`person-${id}`}>Assign {name} to a person</label>
+                    <label className="sr-only" htmlFor={`${idPrefix}person-${id}`}>Assign {name} to a person</label>
                     <select
-                      id={`person-${id}`}
+                      id={`${idPrefix}person-${id}`}
                       className="person-select"
                       value={assignments[id] ?? ''}
                       disabled={!canAssign}

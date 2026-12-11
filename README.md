@@ -5,14 +5,19 @@ to switch between the Actual network and the Dummy network. The selected network
 is remembered in localStorage. The dummy network contains fictional devices and
 people; its people, assignments, and device types are saved separately from the
 actual network. The dummy network includes an example **New** device.
-The dashboard has **Overview** (summary and map), **Devices** (searchable full
-list), **People**, **Events**, and **Speed** tabs. Breadcrumbs reflect the current tab; **Home** returns
-to Overview. Tabs support arrow keys, Home/End, direct links (`#devices`,
-`#people`, `#events`, `#speed`, `#overview`), and browser Back/Forward. Switching tabs preserves
-filters and unfinished forms. **Detect devices** and its scan status appear only on **Overview** and **Devices**,
+The dashboard has **Overview** (all sections), **Map**, **Speed**, **Devices** (summary and searchable full
+list), **People**, and **Events** tabs. On Overview, switch between Speed and Map below the device summary;
+the device list follows the selected view.
+Breadcrumbs reflect the current tab; **Home** returns
+to Overview. Tabs support arrow keys, Home/End, direct links (`#map`,
+`#speed`, `#devices`, `#people`, `#events`, `#overview`), and browser Back/Forward. Switching tabs preserves
+filters and unfinished forms within each view; Overview and dedicated pages have separate view controls.
+**Detect devices** and its scan status appear only on **Overview** and **Devices**,
 beside the network heading on desktop and below it on mobile. At 650px and
 below, a native **Page** dropdown replaces the tab row. It follows direct
 links and browser Back/Forward, while desktop keeps the full tabs.
+On **People**, the name field and **Add person** button appear beside the network
+heading on desktop and below it on mobile; Overview keeps its own inline form.
 At 900px and below, a **Controls** button opens a compact panel for
 router visibility, theme, and network selection. It supports Escape, dismisses
 when clicking or tabbing outside, and leaves desktop controls inline.
@@ -35,7 +40,9 @@ router API/feed; no router credentials, traffic capture, or extra network
 probing is used. Backend scripts remain on the server. Dummy mode does not
 record or display Actual events. History starts when this feature is used;
 older saved scans are not converted into fabricated events. Storage failures
-are shown explicitly; unreadable history is not overwritten.
+are shown explicitly; unreadable history is not overwritten. The event list
+scrolls within its panel and can be focused for keyboard scrolling; source and
+retention notes appear below the list.
 The local discovery service scans only when requested; it does not connect to a
 router API. Search the full list and filter by status, person (including
 unassigned devices), or device type. Only one dropdown filter applies at a
@@ -104,8 +111,9 @@ Reduced-motion preferences disable the animation.
 ### Low-data speed history
 
 The **Speed** page includes the most recent download/upload speed estimates, separate averages,
-and a bar chart with one bar per completed test. Use **Download** / **Upload**
-to change the chart metric. The chart is a compact, unboxed bar strip with the
+and a bar chart with one bar per completed test. Use the **Download**, **Upload**,
+or **Latency** picker to change the chart metric; on small screens it appears as
+a dropdown. The chart is a compact, unboxed bar strip with the
 newest test on the left; hover
 or keyboard-focus a bar for its speed and timestamp. Bars scale to the largest
 retained measurement for that metric, not to the provider reference.
@@ -145,6 +153,7 @@ chart and average rather than counted as zero.
 
 Use **Run speed test** beside the network heading on the Speed page for a manual
 measurement, in the same position as **Detect devices** on Overview and Devices.
+The Speed section on Overview also offers the same action and shared cooldown.
 Its status sits to the left on desktop; the action moves below the heading on mobile. All attempts,
 including failed and automatic tests, start a shared **15-minute manual
 cooldown** enforced by the backend and retained in browser storage. The button

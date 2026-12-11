@@ -1,9 +1,10 @@
 export const dashboardTabs = [
   { id: 'overview', label: 'Overview' },
+  { id: 'map', label: 'Map' },
+  { id: 'speed', label: 'Speed' },
   { id: 'devices', label: 'Devices' },
   { id: 'people', label: 'People' },
   { id: 'events', label: 'Events' },
-  { id: 'speed', label: 'Speed' },
 ] as const
 
 export type DashboardTab = typeof dashboardTabs[number]['id']

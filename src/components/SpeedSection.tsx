@@ -5,8 +5,15 @@ import type { SpeedMetric } from '../data/speedHistory'
 import { minternetSources, minternetSpeeds } from '../data/minternet'
 import type useSpeedHistory from '../hooks/useSpeedHistory'
 import SpeedHistoryChart from './SpeedHistoryChart'
+import SpeedTestAction from './SpeedTestAction'
 
-function SpeedSection({ history }: { history: ReturnType<typeof useSpeedHistory> }) {
+const metrics = [
+  { value: 'downloadMbps', label: 'Download' },
+  { value: 'uploadMbps', label: 'Upload' },
+  { value: 'latencyMs', label: 'Latency' },
+] as const
+
+function SpeedSection({ history, idPrefix = '', showManualTest = false }: { history: ReturnType<typeof useSpeedHistory>; idPrefix?: string; showManualTest?: boolean }) {
   const { selectedNetwork } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
   const [metric, setMetric] = useState<SpeedMetric>('downloadMbps')
@@ -14,13 +21,14 @@ function SpeedSection({ history }: { history: ReturnType<typeof useSpeedHistory>
   const measurementCount = history.samples.filter((sample) => sample[metric] !== undefined).length
 
   return (
-    <section className="speed-section" aria-labelledby="speed-title">
+    <section className="speed-section" aria-labelledby={`${idPrefix}speed-title`}>
       <div className="section-heading">
         <div>
           <div className="eyebrow">CONNECTION PERFORMANCE</div>
-          <h2 id="speed-title">Internet speed</h2>
+          <h2 id={`${idPrefix}speed-title`}>Internet speed</h2>
           <p>Lightweight download, upload and latency estimates, automatically checked every hour.</p>
         </div>
+        {!isDummy && showManualTest && <SpeedTestAction speedTest={history} idPrefix={idPrefix} />}
       </div>
       {isDummy ? <p className="empty-state">Speed tests run only on the Actual network. No tests or actual speed history are shown in Dummy mode.</p> : <>
         {history.storageError && <p className="storage-notice" role="alert">{history.storageError}</p>}
@@ -47,16 +55,26 @@ function SpeedSection({ history }: { history: ReturnType<typeof useSpeedHistory>
           {' '}References use the upper ends, not guaranteed maximums. Our lightweight estimates can read low.
         </p>
         <div className="speed-history-heading">
-          <p>Average of {measurementCount} completed {measurementCount === 1 ? 'test' : 'tests'}.</p>
+          <label className="speed-metric-menu">
+            <span>Metric</span>
+            <select aria-label="Speed history metric" value={metric} onChange={(event) => {
+              const selected = metrics.find((option) => option.value === event.currentTarget.value)
+              if (!selected) throw new Error(`Unknown speed history metric: ${event.currentTarget.value}`)
+              setMetric(selected.value)
+            }}>
+              {metrics.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+          </label>
           <div className="speed-metric-selector" role="group" aria-label="Speed history metric">
-            <button type="button" aria-pressed={metric === 'downloadMbps'} onClick={() => setMetric('downloadMbps')}>Download</button>
-            <button type="button" aria-pressed={metric === 'uploadMbps'} onClick={() => setMetric('uploadMbps')}>Upload</button>
-            <button type="button" aria-pressed={metric === 'latencyMs'} onClick={() => setMetric('latencyMs')}>Latency</button>
+            {metrics.map((option) => (
+              <button key={option.value} type="button" aria-pressed={metric === option.value} onClick={() => setMetric(option.value)}>{option.label}</button>
+            ))}
           </div>
         </div>
         <SpeedHistoryChart samples={history.samples} metric={metric} />
         <p className="speed-note">
-          Latest {speedHistoryLimit} tests, newest on the left. Hover or focus a bar for its speed and time.
+          Average of {measurementCount} completed {measurementCount === 1 ? 'test' : 'tests'}.
+          {' '}Latest {speedHistoryLimit} tests, newest on the left. Hover or focus a bar for its speed and time.
         </p>
         <p className="speed-note" role="status">
           {history.testing ? 'Measuring download, upload and latency...'

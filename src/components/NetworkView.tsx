@@ -3,6 +3,7 @@ import type { KeyboardEvent, ReactNode } from 'react'
 import { useNetworkContext } from '../contexts/NetworkContext'
 import { dashboardTabs, readDashboardTab } from '../data/dashboardTabs'
 import Breadcrumb from './Breadcrumb'
+import AddPersonForm from './AddPersonForm'
 import DevicesSection from './DevicesSection'
 import RouterVisibilityToggle from './RouterVisibilityToggle'
 import NetworkIntro from './NetworkIntro'
@@ -14,12 +15,15 @@ import EventsSection from './EventsSection'
 import SpeedSection from './SpeedSection'
 import useSpeedHistory from '../hooks/useSpeedHistory'
 import useInternetStatus from '../hooks/useInternetStatus'
+import useAddPersonForm from '../hooks/useAddPersonForm'
 
 function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
   const [activeTab, setActiveTab] = useState(readDashboardTab)
+  const [overviewView, setOverviewView] = useState<'speed' | 'map'>('speed')
   const { storageError, canRetryAssignments, retryAssignments, categoryError, canRetryCategories, retryCategories, nameError, canRetryNames, retryNames, selectedNetwork, discovery, eventLog } = useNetworkContext()
   const speedHistory = useSpeedHistory(selectedNetwork === 'actual')
   const internetStatus = useInternetStatus(selectedNetwork === 'actual', eventLog.addEvents)
+  const addPersonForm = useAddPersonForm()
 
   useEffect(() => {
     const updateTab = () => setActiveTab(readDashboardTab())
@@ -55,8 +59,9 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
       <NetworkIntro
         key={selectedNetwork}
         showScanControls={activeTab === 'overview' || activeTab === 'devices'}
-        speedTest={activeTab === 'speed' ? speedHistory : undefined}
+        speedTest={activeTab === 'speed' || activeTab === 'overview' ? speedHistory : undefined}
         internetError={internetStatus.networkConnected ? internetStatus.error : null}
+        peopleAction={<div className="intro-people-action" hidden={activeTab !== 'people'}><AddPersonForm state={addPersonForm} className="intro-person-form" /></div>}
       />
       <label className="dashboard-page-menu">
         <span>Page</span>
@@ -96,19 +101,37 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
       {selectedNetwork === 'actual' && eventLog.error && <p className="storage-notice" role="alert">{eventLog.error}</p>}
       <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabIndex={0} hidden={activeTab !== 'overview'}>
         <OverviewGrid />
+        <div className="overview-feature">
+          <div className="overview-view-selector" role="group" aria-label="Overview view">
+            <button type="button" aria-pressed={overviewView === 'speed'} aria-controls="overview-speed-view" onClick={() => setOverviewView('speed')}>Speed</button>
+            <button type="button" aria-pressed={overviewView === 'map'} aria-controls="overview-map-view" onClick={() => setOverviewView('map')}>Map</button>
+          </div>
+          <div id="overview-speed-view" hidden={overviewView !== 'speed'}>
+            <SpeedSection idPrefix="overview-" history={speedHistory} showManualTest />
+          </div>
+          <div id="overview-map-view" hidden={overviewView !== 'map'}>
+            <NetworkMap idPrefix="overview-" internetStatus={internetStatus} />
+          </div>
+        </div>
+        <DevicesSection idPrefix="overview-list-" key={`overview-${JSON.stringify([selectedNetwork, selectedNetwork === 'actual' ? discovery.snapshot?.networkKey : null])}`} />
+        <PeopleSection idPrefix="overview-" />
+        <EventsSection idPrefix="overview-" />
+      </div>
+      <div id="panel-map" role="tabpanel" aria-labelledby="tab-map" tabIndex={0} hidden={activeTab !== 'map'}>
         <NetworkMap internetStatus={internetStatus} />
-      </div>
-      <div id="panel-devices" role="tabpanel" aria-labelledby="tab-devices" tabIndex={0} hidden={activeTab !== 'devices'}>
-        <DevicesSection key={JSON.stringify([selectedNetwork, selectedNetwork === 'actual' ? discovery.snapshot?.networkKey : null])} />
-      </div>
-      <div id="panel-people" role="tabpanel" aria-labelledby="tab-people" tabIndex={0} hidden={activeTab !== 'people'}>
-        <PeopleSection />
-      </div>
-      <div id="panel-events" role="tabpanel" aria-labelledby="tab-events" tabIndex={0} hidden={activeTab !== 'events'}>
-        <EventsSection />
       </div>
       <div id="panel-speed" role="tabpanel" aria-labelledby="tab-speed" tabIndex={0} hidden={activeTab !== 'speed'}>
         <SpeedSection history={speedHistory} />
+      </div>
+      <div id="panel-devices" role="tabpanel" aria-labelledby="tab-devices" tabIndex={0} hidden={activeTab !== 'devices'}>
+        <OverviewGrid titleId="devices-summary-title" />
+        <DevicesSection key={JSON.stringify([selectedNetwork, selectedNetwork === 'actual' ? discovery.snapshot?.networkKey : null])} />
+      </div>
+      <div id="panel-people" role="tabpanel" aria-labelledby="tab-people" tabIndex={0} hidden={activeTab !== 'people'}>
+        <PeopleSection showAddPersonForm={false} />
+      </div>
+      <div id="panel-events" role="tabpanel" aria-labelledby="tab-events" tabIndex={0} hidden={activeTab !== 'events'}>
+        <EventsSection />
       </div>
     </>
   )

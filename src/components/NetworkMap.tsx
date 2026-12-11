@@ -5,7 +5,7 @@ import { deviceGroups, statusLabels } from '../data/devices'
 import type useInternetStatus from '../hooks/useInternetStatus'
 import NetworkItem from './NetworkItem'
 
-function NetworkMap({ internetStatus }: { internetStatus: ReturnType<typeof useInternetStatus> }) {
+function NetworkMap({ internetStatus, idPrefix = '' }: { internetStatus: ReturnType<typeof useInternetStatus>; idPrefix?: string }) {
   const { devices, discovery, selectedNetwork } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
   const [showDevices, setShowDevices] = useState(false)
@@ -22,20 +22,20 @@ function NetworkMap({ internetStatus }: { internetStatus: ReturnType<typeof useI
     .map((group) => ({ ...group, devices: devices.filter((device) => device.category === group.name && device.status === 'Online') }))
     .filter((group) => group.devices.length > 0)
   return (
-    <section className="network-section" aria-labelledby="network-title">
+    <section className="network-section" aria-labelledby={`${idPrefix}network-title`}>
       <div className="section-heading">
         <div>
           <div className="eyebrow">THE BIG PICTURE</div>
-          <h2 id="network-title">Your network, mapped out</h2>
+          <h2 id={`${idPrefix}network-title`}>Your network, mapped out</h2>
           <p>A simple view of the devices online in the last scan.</p>
         </div>
-        <button type="button" className="router-toggle map-device-toggle" role="switch" aria-checked={showDevices} aria-controls="network-map" onClick={() => setShowDevices((shown) => !shown)}>
+        <button type="button" className="router-toggle map-device-toggle" role="switch" aria-checked={showDevices} aria-controls={`${idPrefix}network-map`} onClick={() => setShowDevices((shown) => !shown)}>
           <span className="router-toggle-track" aria-hidden="true"><span /></span>
           Show devices
         </button>
       </div>
       <div className="network-card">
-        <div id="network-map" className="network-map" data-flow={networkConnected ? 'active' : 'stopped'}>
+        <div id={`${idPrefix}network-map`} className="network-map" data-flow={networkConnected ? 'active' : 'stopped'}>
           <NetworkItem
             className={`internet-node internet-${internetState}`}
             iconClassName="internet-icon"

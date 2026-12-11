@@ -1,16 +1,19 @@
 import { CircleHelp, X } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useNetworkContext } from '../contexts/NetworkContext'
 import useNoticeDismissal from '../hooks/useNoticeDismissal'
 import ScanProgress from './ScanProgress'
+import SpeedTestAction from './SpeedTestAction'
 import type useSpeedHistory from '../hooks/useSpeedHistory'
 
 type Props = {
   showScanControls?: boolean
   internetError?: string | null
+  peopleAction?: ReactNode
   speedTest?: Pick<ReturnType<typeof useSpeedHistory>, 'testing' | 'canRunManual' | 'nextManualCheckAt' | 'runManualTest' | 'lastError' | 'dismissError'>
 }
 
-function NetworkIntro({ showScanControls = true, speedTest, internetError = null }: Props) {
+function NetworkIntro({ showScanControls = true, speedTest, internetError = null, peopleAction }: Props) {
   const { discovery, selectedNetwork, selectionError, routerVisibilityError } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
   const noticeKey = JSON.stringify(isDummy ? ['dummy', null, null] : ['actual', discovery.snapshot?.networkKey ?? null, discovery.snapshot?.scannedAt ?? null])
@@ -26,28 +29,20 @@ function NetworkIntro({ showScanControls = true, speedTest, internetError = null
           <h1>{isDummy ? 'Dummy network' : discovery.snapshot?.networkName ?? 'Actual network'}</h1>
           <p>A clearer picture of everything on your home network.</p>
         </div>
-        {!isDummy && (showScanControls || speedTest) && (
+        {!isDummy && showScanControls && (
           <div className="scan-action">
             <div className="discovery-status">
-              {speedTest
-                ? <span id="manual-speed-status" role="status">
-                  {speedTest.testing ? 'Measuring download, upload and latency...'
-                    : speedTest.canRunManual ? 'Manual tests: once every 15 minutes.'
-                      : `Next manual test: ${new Date(speedTest.nextManualCheckAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.`}
-                </span>
-                : discovery.scanning
+              {discovery.scanning
                 ? <ScanProgress />
                 : <span role="status">{discovery.snapshot ? `Last scanned ${new Date(discovery.snapshot.scannedAt).toLocaleString()}` : 'Scans only run when requested.'}</span>}
             </div>
-            {speedTest ? (
-              <button type="button" className="discovery-button" disabled={!speedTest.canRunManual} onClick={speedTest.runManualTest} aria-describedby="manual-speed-status">
-                {speedTest.testing ? 'Testing speed...' : 'Run speed test'}
-              </button>
-            ) : <button type="button" className="discovery-button" disabled={discovery.loading || discovery.scanning || !discovery.canScan} onClick={discovery.scan}>
+            <button type="button" className="discovery-button" disabled={discovery.loading || discovery.scanning || !discovery.canScan} onClick={discovery.scan}>
               {discovery.loading ? 'Loading saved devices...' : discovery.scanning ? 'Detecting devices...' : 'Detect devices'}
-            </button>}
+            </button>
           </div>
         )}
+        {!isDummy && !showScanControls && speedTest && <SpeedTestAction speedTest={speedTest} />}
+        {peopleAction}
       </section>
 
       {(showSpeedError || showInternetError || (!notice.dismissed && (isDummy || !discovery.loading))) && <div className="scan-notice" role={showSpeedError || showInternetError ? 'alert' : undefined}>
