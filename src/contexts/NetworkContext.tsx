@@ -15,6 +15,7 @@ import useNetworkSelection from '../hooks/useNetworkSelection'
 import type { NetworkSelection } from '../hooks/useNetworkSelection'
 import usePeople from '../hooks/usePeople'
 import useRouterVisibility from '../hooks/useRouterVisibility'
+import useEventLog from '../hooks/useEventLog'
 
 export type NetworkContextValue = {
   devices: readonly Device[]
@@ -45,6 +46,7 @@ export type NetworkContextValue = {
   canRetryNames: boolean
   retryNames: () => void
   discovery: ReturnType<typeof useDiscovery>
+  eventLog: ReturnType<typeof useEventLog>
 }
 
 export const NetworkContext = createContext<NetworkContextValue | null>(null)
@@ -57,7 +59,8 @@ const dummyNameStorage = { label: 'demo device names', load: loadDummyNames, sav
 export function NetworkProvider({ children }: { children: ReactNode }) {
   const { showRouter, routerVisibilityError, toggleRouter } = useRouterVisibility()
   const { selectedNetwork, setSelectedNetwork, selectionError } = useNetworkSelection()
-  const discovery = useDiscovery()
+  const eventLog = useEventLog()
+  const discovery = useDiscovery(eventLog.addEvents)
   const actualPeople = usePeople()
   const samplePeople = usePeople('homefield-dummy-people', dummyPeople)
   const actualAssignments = useDeviceAssignments(discovery.snapshot?.networkKey ?? null)
@@ -113,6 +116,7 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
       canRetryNames: actualNames.canRetry || sampleNames.canRetry,
       retryNames: () => { actualNames.retry(); sampleNames.retry() },
       discovery,
+      eventLog,
     }}>
       {children}
     </NetworkContext.Provider>

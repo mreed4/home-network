@@ -1,27 +1,39 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Globe, Router, X } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
-import { deviceGroups } from '../data/devices'
+import { deviceGroups, statusLabels } from '../data/devices'
 import useInternetStatus from '../hooks/useInternetStatus'
 import NetworkItem from './NetworkItem'
 
 function NetworkMap() {
-  const { devices, discovery, selectedNetwork } = useNetworkContext()
+  const { devices, discovery, selectedNetwork, eventLog } = useNetworkContext()
+  const addEvents = eventLog.addEvents
   const isDummy = selectedNetwork === 'dummy'
+  const [showDevices, setShowDevices] = useState(false)
   const [networkConnected, setNetworkConnected] = useState(() => navigator.onLine !== false)
 
   useEffect(() => {
-    const updateConnection = () => setNetworkConnected(navigator.onLine !== false)
+    let lastConnected = navigator.onLine !== false
+    const updateConnection = () => {
+      const connected = navigator.onLine !== false
+      if (connected === lastConnected) return
+      lastConnected = connected
+      setNetworkConnected(connected)
+      if (!isDummy) addEvents([{
+        source: 'live', level: connected ? 'info' : 'warning', networkKey: null, networkName: null,
+        message: connected ? 'Browser reports a network connection is available.' : 'Browser reports no network connection.',
+      }])
+    }
     window.addEventListener('online', updateConnection)
     window.addEventListener('offline', updateConnection)
-    updateConnection()
+    setNetworkConnected(navigator.onLine !== false)
     return () => {
       window.removeEventListener('online', updateConnection)
       window.removeEventListener('offline', updateConnection)
     }
-  }, [])
+  }, [isDummy, addEvents])
 
-  const internetStatus = useInternetStatus(!isDummy && networkConnected)
+  const internetStatus = useInternetStatus(!isDummy && networkConnected, addEvents)
   const internetState = isDummy ? 'sample' : !networkConnected ? 'unreachable' : internetStatus.state
   const internetLabel = !isDummy && !networkConnected ? 'Network offline' : {
     sample: 'Sample only',
@@ -31,20 +43,23 @@ function NetworkMap() {
     unknown: 'Check unavailable',
   }[internetState]
   const groups = deviceGroups
-    .map((group) => ({ ...group, count: devices.filter((device) => device.category === group.name).length }))
-    .filter((group) => group.count > 0)
+    .map((group) => ({ ...group, devices: devices.filter((device) => device.category === group.name && device.status === 'Online') }))
+    .filter((group) => group.devices.length > 0)
   return (
     <section className="network-section" aria-labelledby="network-title">
       <div className="section-heading">
         <div>
           <div className="eyebrow">THE BIG PICTURE</div>
           <h2 id="network-title">Your network, mapped out</h2>
-          <p>A simple view of the devices that make your house a home.</p>
+          <p>A simple view of the devices online in the last scan.</p>
         </div>
-        <span className="section-tag">{isDummy ? 'SAMPLE NETWORK' : discovery.snapshot ? 'LAST SCAN' : 'NOT SCANNED'}</span>
+        <button type="button" className="router-toggle map-device-toggle" role="switch" aria-checked={showDevices} aria-controls="network-map" onClick={() => setShowDevices((shown) => !shown)}>
+          <span className="router-toggle-track" aria-hidden="true"><span /></span>
+          Show devices
+        </button>
       </div>
       <div className="network-card">
-        <div className="network-map" data-flow={networkConnected ? 'active' : 'stopped'}>
+        <div id="network-map" className="network-map" data-flow={networkConnected ? 'active' : 'stopped'}>
           <NetworkItem
             className={`internet-node internet-${internetState}`}
             iconClassName="internet-icon"
@@ -66,15 +81,29 @@ function NetworkMap() {
           {groups.length > 0 && (
             <>
               <div className="map-connector" aria-hidden="true" />
-              <div className="group-nodes">
-                {groups.map(({ name, icon: Icon, className, count }) => (
+              <div className={`group-nodes${showDevices ? ' individual-nodes' : ''}`}>
+                {groups.map(({ name, icon: Icon, className, devices: members }) => showDevices ? (
+                  <div key={name} className="map-device-group" role="group" aria-label={`${name} devices`}>
+                    <h3>{name} <span>({members.length})</span></h3>
+                    {members.map((device) => (
+                      <NetworkItem
+                        key={device.id}
+                        className="group-node map-device-node"
+                        iconClassName={className}
+                        icon={<device.icon size={25} />}
+                        label={device.name}
+                        description={<>{device.ip}<span>{statusLabels[device.status]}</span></>}
+                      />
+                    ))}
+                  </div>
+                ) : (
                   <NetworkItem
                     key={name}
                     className="group-node"
                     iconClassName={className}
                     icon={<Icon size={25} />}
                     label={name}
-                    description={`${count} ${count === 1 ? 'device' : 'devices'}`}
+                    description={`${members.length} ${members.length === 1 ? 'device' : 'devices'}`}
                   />
                 ))}
               </div>

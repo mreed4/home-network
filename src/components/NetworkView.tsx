@@ -10,10 +10,14 @@ import NetworkMap from './NetworkMap'
 import OverviewGrid from './OverviewGrid'
 import PeopleSection from './PeopleSection'
 import ResponsiveControls from './ResponsiveControls'
+import EventsSection from './EventsSection'
+import SpeedSection from './SpeedSection'
+import useSpeedHistory from '../hooks/useSpeedHistory'
 
 function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
   const [activeTab, setActiveTab] = useState(readDashboardTab)
-  const { storageError, canRetryAssignments, retryAssignments, categoryError, canRetryCategories, retryCategories, nameError, canRetryNames, retryNames, selectedNetwork, discovery } = useNetworkContext()
+  const { storageError, canRetryAssignments, retryAssignments, categoryError, canRetryCategories, retryCategories, nameError, canRetryNames, retryNames, selectedNetwork, discovery, eventLog } = useNetworkContext()
+  const speedHistory = useSpeedHistory(selectedNetwork === 'actual')
 
   useEffect(() => {
     const updateTab = () => setActiveTab(readDashboardTab())
@@ -46,7 +50,17 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
           {navigationActions}
         </ResponsiveControls>
       </div>
-      <NetworkIntro key={selectedNetwork} />
+      <NetworkIntro
+        key={selectedNetwork}
+        showScanControls={activeTab === 'overview' || activeTab === 'devices'}
+        speedTest={activeTab === 'speed' ? speedHistory : undefined}
+      />
+      <label className="dashboard-page-menu">
+        <span>Page</span>
+        <select aria-label="Dashboard page" value={activeTab} onChange={(event) => { window.location.hash = `#${event.currentTarget.value}` }}>
+          {dashboardTabs.map((tab) => <option key={tab.id} value={tab.id}>{tab.label}</option>)}
+        </select>
+      </label>
       <div className="dashboard-tabs" role="tablist" aria-label="Network dashboard">
         {dashboardTabs.map((tab, index) => (
           <a
@@ -76,15 +90,22 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
           {nameError} {canRetryNames && <button type="button" onClick={retryNames}>Retry saving device names</button>}
         </div>
       )}
+      {selectedNetwork === 'actual' && eventLog.error && <p className="storage-notice" role="alert">{eventLog.error}</p>}
       <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabIndex={0} hidden={activeTab !== 'overview'}>
         <OverviewGrid />
-        <NetworkMap key={selectedNetwork} />
+        <NetworkMap />
       </div>
       <div id="panel-devices" role="tabpanel" aria-labelledby="tab-devices" tabIndex={0} hidden={activeTab !== 'devices'}>
         <DevicesSection key={JSON.stringify([selectedNetwork, selectedNetwork === 'actual' ? discovery.snapshot?.networkKey : null])} />
       </div>
       <div id="panel-people" role="tabpanel" aria-labelledby="tab-people" tabIndex={0} hidden={activeTab !== 'people'}>
         <PeopleSection />
+      </div>
+      <div id="panel-events" role="tabpanel" aria-labelledby="tab-events" tabIndex={0} hidden={activeTab !== 'events'}>
+        <EventsSection />
+      </div>
+      <div id="panel-speed" role="tabpanel" aria-labelledby="tab-speed" tabIndex={0} hidden={activeTab !== 'speed'}>
+        <SpeedSection history={speedHistory} />
       </div>
     </>
   )

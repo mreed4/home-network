@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { loadDiscovery, loadDiscoveryForNetwork, mergeScan, parseScanResult, saveDiscovery } from '../data/discoveredDevices'
 import type { DiscoverySnapshot } from '../data/discoveredDevices'
+import { scanEvents } from '../data/networkEvents'
+import type { EventDraft } from '../data/networkEvents'
 
 function message(error: unknown): string {
   return error instanceof Error ? error.message : 'An unexpected error occurred.'
 }
 
-function useDiscovery() {
+function useDiscovery(addEvents?: (events: readonly EventDraft[]) => void) {
   const [snapshot, setSnapshot] = useState<DiscoverySnapshot | null>(null)
   const [loading, setLoading] = useState(true)
   const [scanning, setScanning] = useState(false)
@@ -40,6 +42,8 @@ function useDiscovery() {
     setScanTiming({ startedAt, estimatedSeconds: lastScanSeconds.current ?? 30 })
     setScanning(true)
     setError(null)
+    const activity = { source: 'activity', networkKey: null, networkName: null } as const
+    addEvents?.([{ ...activity, level: 'info', message: 'Device scan started on the current network.' }])
     try {
       const response = await fetch('/api/discover', {
         method: 'POST',
@@ -65,16 +69,20 @@ function useDiscovery() {
       try {
         await saveDiscovery(updated, snapshot)
       } catch (cause) {
-        setError(`Scan completed, but results could not be saved. Previous results are still shown: ${message(cause)}`)
+        const detail = `Scan completed, but results could not be saved. Previous results are still shown: ${message(cause)}`
+        setError(detail)
+        addEvents?.([{ ...activity, level: 'error', message: detail }])
         return
       }
       setSnapshot(updated)
+      addEvents?.(scanEvents(previous, updated))
       lastScanSeconds.current = Math.max(1, Math.ceil((performance.now() - startedAt) / 1000))
     } catch (cause) {
       const detail = cause instanceof TypeError
         ? 'Could not reach the discovery service. Start it with pnpm run server.'
         : message(cause)
       setError(`Could not detect devices: ${detail}`)
+      addEvents?.([{ ...activity, level: 'error', message: `Device scan failed: ${detail}` }])
     } finally {
       scanInProgress.current = false
       setScanning(false)

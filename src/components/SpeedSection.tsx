@@ -1,0 +1,91 @@
+import { useState } from 'react'
+import { useNetworkContext } from '../contexts/NetworkContext'
+import { averageSpeed, speedHistoryLimit } from '../data/speedHistory'
+import type { SpeedMetric } from '../data/speedHistory'
+import { minternetSources, minternetSpeeds } from '../data/minternet'
+import type useSpeedHistory from '../hooks/useSpeedHistory'
+import SpeedHistoryChart from './SpeedHistoryChart'
+
+function SpeedSection({ history }: { history: ReturnType<typeof useSpeedHistory> }) {
+  const { selectedNetwork } = useNetworkContext()
+  const isDummy = selectedNetwork === 'dummy'
+  const [metric, setMetric] = useState<SpeedMetric>('downloadMbps')
+  const latest = history.samples.at(-1)
+  const measurementCount = history.samples.filter((sample) => sample[metric] !== undefined).length
+
+  return (
+    <section className="speed-section" aria-labelledby="speed-title">
+      <div className="section-heading">
+        <div>
+          <div className="eyebrow">CONNECTION PERFORMANCE</div>
+          <h2 id="speed-title">Internet speed</h2>
+          <p>Lightweight download, upload and latency estimates, automatically checked every hour.</p>
+        </div>
+      </div>
+      {isDummy ? <p className="empty-state">Speed tests run only on the Actual network. No tests or actual speed history are shown in Dummy mode.</p> : <>
+        {history.storageError && <p className="storage-notice" role="alert">{history.storageError}</p>}
+        <div className="speed-metrics">
+          {(['downloadMbps', 'uploadMbps', 'latencyMs'] as const).map((key) => {
+            const average = averageSpeed(history.samples, key)
+            const reference = key === 'latencyMs' ? null : minternetSpeeds[key].upper
+            const value = latest?.[key]
+            const unit = key === 'latencyMs' ? 'ms' : 'Mbps'
+            return (
+              <article className="speed-metric" key={key}>
+                <h3>{key === 'latencyMs' ? 'Current latency' : key === 'downloadMbps' ? 'Current download' : 'Current upload'}</h3>
+                <p className="speed-value">{value === undefined ? '--' : value.toFixed(1)} <span>{unit}</span></p>
+                {reference !== null && value !== undefined && <p className="speed-reference">{(value / reference * 100).toFixed(1)}% of {reference} Mbps reference</p>}
+                {key === 'latencyMs' && <p className="speed-reference">{value === undefined ? 'Available after a new test.' : 'TCP connection; lower is better.'}</p>}
+                <p className="speed-average">Average: {average === null ? '--' : average.toFixed(1)} {unit}{average !== null && reference !== null && ` (${(average / reference * 100).toFixed(1)}%)`}</p>
+              </article>
+            )
+          })}
+        </div>
+        <p className="speed-note">
+          MINTernet typical speeds: {minternetSpeeds.downloadMbps.lower}-{minternetSpeeds.downloadMbps.upper} Mbps down,
+          {' '}{minternetSpeeds.uploadMbps.lower}-{minternetSpeeds.uploadMbps.upper} Mbps up.
+          {' '}References use the upper ends, not guaranteed maximums. Our lightweight estimates can read low.
+        </p>
+        <div className="speed-history-heading">
+          <p>Average of {measurementCount} completed {measurementCount === 1 ? 'test' : 'tests'}.</p>
+          <div className="speed-metric-selector" role="group" aria-label="Speed history metric">
+            <button type="button" aria-pressed={metric === 'downloadMbps'} onClick={() => setMetric('downloadMbps')}>Download</button>
+            <button type="button" aria-pressed={metric === 'uploadMbps'} onClick={() => setMetric('uploadMbps')}>Upload</button>
+            <button type="button" aria-pressed={metric === 'latencyMs'} onClick={() => setMetric('latencyMs')}>Latency</button>
+          </div>
+        </div>
+        <SpeedHistoryChart samples={history.samples} metric={metric} />
+        <p className="speed-note">
+          Latest {speedHistoryLimit} tests, oldest to newest. Hover or focus a bar for its speed and time.
+        </p>
+        <p className="speed-note" role="status">
+          {history.testing ? 'Measuring download, upload and latency...'
+            : latest ? `Latest test: ${new Date(latest.measuredAt).toLocaleString()}.` : 'Waiting for the first automatic test.'}
+          {!history.testing && history.nextCheckAt > 0 && ` Next test: ${new Date(history.nextCheckAt).toLocaleString()}.`}
+        </p>
+        <details className="speed-note">
+          <summary>Test details and MINTernet sources</summary>
+          <p>
+            Current speed means the latest completed estimate, not continuous traffic.
+            {' '}MINTernet's advertised typical ranges are reported by <a href={minternetSources.reported} target="_blank" rel="noreferrer">Michael Saves</a>
+            {' '}and <a href={minternetSources.corroborated} target="_blank" rel="noreferrer">WhistleOut</a> (checked December 10, 2026).
+            {' '}These are reference values, not a guarantee or a hard speed cap; measurements can exceed them.
+            {' '}
+            Each test uses curl and Cloudflare with up to 2.5 MB of test payload, plus protocol overhead.
+            {' '}Automatic tests run hourly (about 60 MB/day); manual tests share a 15-minute cooldown with all tests.
+            {' '}Testing at every manual opportunity can use about 10 MB/hour. Each manual attempt moves the next automatic test back one hour.
+            {' '}Small, single-transfer tests include connection latency and can underreport fast links.
+            {' '}Latency is TCP connection setup time for the download request, excluding DNS, not ICMP ping.
+            {' '}It uses the same transfer without extra test traffic and can reflect a VPN or proxy.
+            {' '}Older tests without latency are omitted from its chart and average.
+            {' '}Cloudflare sees your public IP, but receives only synthetic test data.
+            {' '}Measurements reflect this computer's current route and may span different networks or a VPN, not necessarily the last scanned network.
+            {' '}Tests continue on other dashboard tabs, stop starting when the app is closed, and do not run in Dummy mode.
+          </p>
+        </details>
+      </>}
+    </section>
+  )
+}
+
+export default SpeedSection

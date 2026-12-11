@@ -1,18 +1,43 @@
+import { SpeedTestError } from './speed.mjs'
+
 const allowedOrigins = new Set(['http://localhost:5173', 'http://127.0.0.1:5173'])
 
-export function createDiscoveryHandler(discoverDevices, checkInternet) {
+export function createDiscoveryHandler(discoverDevices, checkInternet, checkSpeed) {
   let scanning = false
   let internetCheck = null
   return async (request, response) => {
     response.setHeader('Cache-Control', 'no-store')
     response.setHeader('Content-Type', 'application/json; charset=utf-8')
-    if (request.method !== 'POST' || (request.url !== '/api/discover' && request.url !== '/api/internet')) {
+    const headers = {
+      '/api/discover': 'x-homefield-scan',
+      '/api/internet': 'x-homefield-internet',
+      '/api/speed': 'x-homefield-speed',
+    }
+    const header = headers[request.url]
+    if (request.method !== 'POST' || !header) {
       response.writeHead(404).end(JSON.stringify({ error: 'Not found.' }))
       return
     }
-    const header = request.url === '/api/discover' ? 'x-homefield-scan' : 'x-homefield-internet'
     if (!allowedOrigins.has(request.headers.origin) || request.headers[header] !== '1') {
       response.writeHead(403).end(JSON.stringify({ error: 'This request is not allowed.' }))
+      return
+    }
+    if (request.url === '/api/speed') {
+      const mode = request.headers['x-homefield-speed-mode']
+      if (mode !== undefined && mode !== 'manual') {
+        response.writeHead(400).end(JSON.stringify({ error: 'Invalid speed test mode.' }))
+        return
+      }
+      try {
+        response.end(JSON.stringify(await checkSpeed({ manual: mode === 'manual' })))
+      } catch (error) {
+        const scheduledError = error instanceof SpeedTestError
+        if (!scheduledError || error.status !== 429) console.error('Internet speed test failed:', error)
+        response.writeHead(scheduledError ? error.status : 500).end(JSON.stringify({
+          error: error instanceof Error ? error.message : 'Internet speed test failed.',
+          ...(scheduledError ? { nextCheckAt: error.nextCheckAt, nextManualCheckAt: error.nextManualCheckAt } : {}),
+        }))
+      }
       return
     }
     if (request.url === '/api/internet') {
@@ -42,3 +67,4 @@ export function createDiscoveryHandler(discoverDevices, checkInternet) {
     }
   }
 }
+

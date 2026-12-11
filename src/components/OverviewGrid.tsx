@@ -13,14 +13,23 @@ function OverviewGrid() {
   ]
 
   return (
-    <section className="overview-grid" aria-label="Network summary">
-      {cards.map(({ label, count, icon: Icon, footer, muted }) => (
-        <div className="summary-card" key={label}>
-          <div className="card-label">{label} <span className={muted ? 'small-icon muted-icon' : 'small-icon'}><Icon size={16} /></span></div>
-          <div className="stat-number">{count.toString().padStart(2, '0')}<span> devices</span></div>
-          <div className="stat-footer">{footer}</div>
+    <section className="overview-section" aria-labelledby="overview-devices-title">
+      <div className="section-heading">
+        <div>
+          <div className="eyebrow">YOUR NETWORK AT A GLANCE</div>
+          <h2 id="overview-devices-title">Devices</h2>
+          <p>A quick look at your devices and their last known connection status.</p>
         </div>
-      ))}
+      </div>
+      <div className="overview-grid">
+        {cards.map(({ label, count, icon: Icon, footer, muted }) => (
+          <div className="summary-card" key={label}>
+            <div className="card-label">{label} <span className={muted ? 'small-icon muted-icon' : 'small-icon'}><Icon size={16} /></span></div>
+            <div className="stat-number">{count.toString().padStart(2, '0')}<span> devices</span></div>
+            <div className="stat-footer">{footer}</div>
+          </div>
+        ))}
+      </div>
     </section>
   )
 }

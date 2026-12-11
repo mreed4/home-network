@@ -6,18 +6,36 @@ is remembered in localStorage. The dummy network contains fictional devices and
 people; its people, assignments, and device types are saved separately from the
 actual network. The dummy network includes an example **New** device.
 The dashboard has **Overview** (summary and map), **Devices** (searchable full
-list), and **People** tabs. Breadcrumbs reflect the current tab; **Home** returns
+list), **People**, **Events**, and **Speed** tabs. Breadcrumbs reflect the current tab; **Home** returns
 to Overview. Tabs support arrow keys, Home/End, direct links (`#devices`,
-`#people`, `#overview`), and browser Back/Forward. Switching tabs preserves
-filters and unfinished forms. **Detect devices** remains available on every tab,
-beside the network heading on desktop and below it on mobile.
+`#people`, `#events`, `#speed`, `#overview`), and browser Back/Forward. Switching tabs preserves
+filters and unfinished forms. **Detect devices** and its scan status appear only on **Overview** and **Devices**,
+beside the network heading on desktop and below it on mobile. At 650px and
+below, a native **Page** dropdown replaces the tab row. It follows direct
+links and browser Back/Forward, while desktop keeps the full tabs.
 At 900px and below, a **Controls** button opens a compact panel for
 router visibility, theme, and network selection. It supports Escape, dismisses
 when clicking or tabbing outside, and leaves desktop controls inline.
-Last-scan time and live scan updates sit to the right of **Detect devices**.
+Last-scan time and live scan updates appear in italics to the left of **Detect devices**.
 The scan notice floats at the top of the viewport without taking up layout
-space. It can be dismissed with its close button and returns after a new scan
-or network switch.
+space. Its close button saves dismissal in this browser, so refreshing does not
+bring back the same notice. A new scan or different network shows a new notice;
+the most recently dismissed notice is remembered. The notice waits for saved
+scan data to load so it does not flash on refresh.
+
+The **Events** tab keeps the latest 500 events in localStorage in this browser:
+scan starts, completions, failures, scan warnings, devices first seen, and
+device status changes between scans. Live events record browser online/offline
+signals and changes to the existing internet connectivity check (about once a
+minute). **Show live events** is a persisted view filter, not a monitoring
+switch. Scanning is still on-demand; nothing is collected while the app is
+closed. Internet events describe the current connection rather than a saved
+scan's network. Router events are explicitly unavailable without a connected
+router API/feed; no router credentials, traffic capture, or extra network
+probing is used. Backend scripts remain on the server. Dummy mode does not
+record or display Actual events. History starts when this feature is used;
+older saved scans are not converted into fabricated events. Storage failures
+are shown explicitly; unreadable history is not overwritten.
 The local discovery service scans only when requested; it does not connect to a
 router API. Search the full list and filter by status, person (including
 unassigned devices), or device type. Only one dropdown filter applies at a
@@ -33,10 +51,14 @@ Add people in the People section; Household is included by default. People are
 saved in localStorage in the current browser. Assign discovered devices to
 people or Household using the device list. Discovered devices start as Other; use the type
 selector to categorize them. Assignments and device types are saved in IndexedDB
-separately for each detected network. The network map shows only types with
-devices, including devices labeled Offline. Each type branches independently
+separately for each detected network. The network map shows only Online devices
+and types with Online devices, in both compact and expanded views. Offline and
+Unknown devices remain available in the full device list. Each type branches independently
 from the shared network connection; types are not chained together. This is a
 conceptual view, not a discovery of physical router, switch, or mesh links.
+Use **Show devices** beside the map heading to expand the type summaries into
+individual device cards, grouped by type, with their names, IP addresses, and
+last-scanned statuses. Switch it off to return to the compact type counts.
 Each scan also reads the operating system's name for the scanned interface's
 network: the Windows connection profile, Linux NetworkManager connection name
 (requires `nmcli`), or macOS Wi-Fi name from `networksetup`. The name is saved
@@ -59,7 +81,7 @@ Use **Show router** beside **Detect devices** to include or hide it across the d
 counts. Hiding it does not delete scan results or assignments. The router is
 hidden by default; the visibility setting is saved in localStorage and restored
 when the page is reloaded.
-Use the toggle beside the breadcrumbs to switch between the warm ivory light theme and a blue-tinted
+Use the toggle beside the breadcrumbs to switch between the softly cool neutral light theme and a blue-tinted
 dark theme. The theme preference is saved in localStorage in the current browser.
 Shared theme and network state are provided by the contexts in `src/contexts`;
 device filtering and the add-person form remain local to their components.
@@ -75,6 +97,66 @@ connection, all flow stops immediately; saved scan results remain visible.
 Browser connectivity is a hint, not proof that the scanned LAN is reachable.
 An internet-only failure stops the Internet link but retains local network flow.
 Reduced-motion preferences disable the animation.
+
+### Low-data speed history
+
+The **Speed** page includes current download/upload speed estimates, separate averages,
+and a bar chart with one bar per completed test. Use **Download** / **Upload**
+to change the chart metric. The chart is a compact, unboxed bar strip; hover
+or keyboard-focus a bar for its speed and timestamp. Bars scale to the largest
+retained measurement for that metric, not to the provider reference.
+The latest 100 results and the hourly schedule are
+saved in localStorage. Averages use all retained completed tests; failures do
+not become zero-speed samples. Refreshing or switching dashboard tabs does not
+start extra tests. History may span different connections; it describes this
+computer's current route, not necessarily the last scanned network.
+
+Current and average readings are also compared with Home MINTernet's reported
+advertised typical ranges: **133-415 Mbps download** and **12-55 Mbps upload**.
+Percentages use the upper typical values (415/55), **not guaranteed maximums
+or hard caps**, and may exceed 100%. These ranges were cross-checked on
+December 10, 2026 against [Michael Saves](https://michaelsaves.com/internet/mint-home-internet/)
+and [WhistleOut](https://www.whistleout.com/Internet/Guides/mint-5g-home-internet).
+Mint's own product page was not accessible to the research fetch.
+Low-data estimates can underreport actual capacity, so these comparisons
+should not be treated as proof of provider underperformance.
+
+On the Actual network, the local backend uses the installed **curl** CLI to
+download 2 MB and upload 0.5 MB of synthetic data to Cloudflare's public speed
+test endpoints. This is about **2.5 MB per hourly attempt**, or **60 MB/day**
+when open all day, plus protocol overhead and the small upload response.
+Cloudflare sees your public IP; no device details or credentials are sent.
+These deliberately small, single-transfer estimates include connection
+latency and can underreport fast links. They are not continuous bandwidth
+usage measurements or a full-capacity multi-connection speed test.
+
+New tests also record **TCP latency in milliseconds**, using curl's connection
+setup time minus DNS lookup time from the same download request. This adds no
+test traffic. It is not ICMP ping and may reflect a VPN or proxy. The Speed page
+shows current and average latency plus a **Latency** history option; lower is
+better. Existing history is preserved, with missing latency excluded from its
+chart and average rather than counted as zero.
+
+Use **Run speed test** beside the network heading on the Speed page for a manual
+measurement, in the same position as **Detect devices** on Overview and Devices.
+Its status sits to the left on desktop; the action moves below the heading on mobile. All attempts,
+including failed and automatic tests, start a shared **15-minute manual
+cooldown** enforced by the backend and retained in browser storage. The button
+shows when another test is available; refreshing does not unlock it. Each
+manual attempt moves the next automatic test to one hour later.
+Speed-test failures appear in a dismissible floating notice, without shifting
+the page content. Dismissal is saved across refreshes and does not cancel the
+scheduled retry; a new failed attempt shows a new notice.
+
+The backend coalesces simultaneous requests and reuses results and failures
+for hourly automatic checks. Manual tests can request a fresh result after
+the 15-minute cooldown; testing every opportunity uses up to about **10 MB/hour**
+or **240 MB/day**, plus overhead. Tests continue on other dashboard tabs, but no new tests are started
+while the app is closed or Dummy mode is selected. An already-running backend
+test may finish after the page closes. Storage and test failures are shown
+explicitly. Invalid saved history is preserved, with new results session-only.
+Install curl if it is unavailable on the backend computer, and restart
+`pnpm run server` after updating the backend.
 
 ## Getting started
 

@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { EventDraft } from '../data/networkEvents'
 
 type InternetStatus = {
   state: 'checking' | 'reachable' | 'unreachable' | 'unknown'
   error: string | null
 }
 
-function useInternetStatus(enabled: boolean): InternetStatus {
+function useInternetStatus(enabled: boolean, addEvents?: (events: readonly EventDraft[]) => void): InternetStatus {
   const [status, setStatus] = useState<InternetStatus>({ state: 'checking', error: null })
+  const lastResult = useRef<InternetStatus['state'] | null>(null)
 
   useEffect(() => {
     if (!enabled) return
@@ -14,6 +16,20 @@ function useInternetStatus(enabled: boolean): InternetStatus {
     let pending = false
     let controller: AbortController | null = null
     let timeout: ReturnType<typeof setTimeout> | null = null
+    function report(next: InternetStatus) {
+      if (!active) return
+      setStatus(next)
+      if (next.state !== lastResult.current) {
+        lastResult.current = next.state
+        addEvents?.([{
+          source: 'live', level: next.state === 'reachable' ? 'info' : 'warning',
+          networkKey: null, networkName: null,
+          message: next.state === 'reachable' ? 'Internet connectivity endpoint is reachable.'
+            : next.state === 'unreachable' ? 'Internet connectivity endpoint is unreachable; internet access or the endpoint may be blocked.'
+              : `Internet check unavailable: ${next.error}`,
+        }])
+      }
+    }
 
     async function check() {
       if (pending) return
@@ -36,13 +52,13 @@ function useInternetStatus(enabled: boolean): InternetStatus {
         if (typeof result !== 'object' || result === null || !('reachable' in result) || typeof result.reachable !== 'boolean') {
           throw new Error('Local service returned an invalid response.')
         }
-        if (active) setStatus({ state: result.reachable ? 'reachable' : 'unreachable', error: null })
+        report({ state: result.reachable ? 'reachable' : 'unreachable', error: null })
       } catch (error) {
         if (active) {
           const detail = timedOut ? 'The local service timed out.'
             : error instanceof TypeError ? 'Could not reach the local service.'
               : error instanceof Error ? error.message : 'An unexpected error occurred.'
-          setStatus({ state: 'unknown', error: `${detail} Start or restart it with pnpm run server.` })
+          report({ state: 'unknown', error: `${detail} Start or restart it with pnpm run server.` })
         }
       } finally {
         if (timeout !== null) clearTimeout(timeout)
@@ -60,7 +76,7 @@ function useInternetStatus(enabled: boolean): InternetStatus {
       if (timeout !== null) clearTimeout(timeout)
       controller?.abort()
     }
-  }, [enabled])
+  }, [enabled, addEvents])
 
   return status
 }
