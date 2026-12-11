@@ -1,6 +1,11 @@
 .people-section {
   margin-top: 38px;
 }
+.people-section > .section-heading {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 18px;
+}
 .events-section .section-heading {
   flex-wrap: wrap;
   align-items: center;
@@ -96,7 +101,8 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
-.intro-people-action {
+.intro-people-action,
+.people-heading-action {
   width: 380px;
   max-width: 100%;
 }

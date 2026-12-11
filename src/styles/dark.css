@@ -388,9 +388,6 @@
 .theme-dark footer {
   color: var(--color-blue-071);
 }
-.theme-dark .footer-mark {
-  color: var(--color-blue-093);
-}
 .theme-dark .events-panel {
   background: var(--color-surface-dark);
   border-color: var(--color-border-dark);

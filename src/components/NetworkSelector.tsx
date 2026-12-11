@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown, Network, Router } from 'lucide-react'
+import { Check, ChevronUp, Network, Router } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
 
 const networks = [
@@ -51,7 +51,7 @@ function NetworkSelector() {
       >
         <span className="network-selector-dot" aria-hidden="true" />
         <span>{currentName}</span>
-        <ChevronDown size={14} aria-hidden="true" />
+        <ChevronUp size={14} aria-hidden="true" />
       </button>
       {isOpen && (
         <div className="network-options" id="network-options" role="group" aria-label="Choose a network">

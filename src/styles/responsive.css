@@ -38,21 +38,6 @@
     align-items: stretch;
     gap: 16px;
   }
-  .dashboard-actions-panel .network-selector-trigger {
-    width: 100%;
-  }
-  .dashboard-actions-panel .network-selector-trigger > span:nth-child(2) {
-    max-width: none;
-    min-width: 0;
-    flex: 1;
-    text-align: left;
-  }
-  .dashboard-actions-panel .network-options {
-    position: static;
-    width: 100%;
-    margin-top: 8px;
-    box-shadow: none;
-  }
   .network-map {
     display: block;
     padding: 24px 0;
@@ -140,7 +125,8 @@
   .scan-action {
     width: 100%;
   }
-  .intro-people-action {
+  .intro-people-action,
+  .people-heading-action {
     width: 100%;
   }
   h1 {
@@ -217,6 +203,7 @@
     padding-right: 16px;
   }
   footer {
+    align-items: flex-start;
     flex-direction: column;
   }
   .map-caption {

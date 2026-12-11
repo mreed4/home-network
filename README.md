@@ -1,6 +1,6 @@
-# Homefield
+# Home network dashboard
 
-Homefield is a home-network dashboard built with React, Vite, and a local Node service.
+This home-network dashboard is built with React, Vite, and a local Node service.
 Explore a sample network or scan your own devices, organize them by person and type,
 and view connection events and speed estimates.
 
@@ -13,6 +13,10 @@ The map in light mode:
 The device list in dark mode:
 
 ![Sample device list in dark mode](docs/screenshots/devices.png)
+
+The People section on Overview:
+
+![Sample people and network controls on Overview](docs/screenshots/overview-people.png)
 
 ## Get started
 
@@ -42,11 +46,12 @@ Restart the service after updating backend code.
 - **Map:** See devices last observed online. **Show devices** expands each group.
 - **Speed:** View download, upload, and latency estimates and run a test.
 - **Devices:** Search, sort, filter, rename, and assign devices to people or types.
-- **People:** Add people; Household is available by default.
+- **People:** Add people; Household is available by default. On Overview, the
+  add-person form sits beside the People heading.
 - **Events:** Review scans, device status changes, and connectivity events.
 
-Use the controls near the heading to change networks, show the router, or switch
-themes. On smaller screens these controls move into a menu, and a page dropdown
+Use the network chooser in the footer to switch networks. The controls near the
+heading show the router or switch themes. On smaller screens those controls move into a menu, and a page dropdown
 replaces the tabs. Preferences and unfinished forms remain available when
 switching pages. Pages also support direct links and browser navigation.
 
@@ -113,7 +118,7 @@ are illustrative and may exceed 100%.
 
 ## Data and privacy
 
-Homefield does not use a router API, collect router traffic, or require router
+The dashboard does not use a router API, collect router traffic, or require router
 credentials. Full scans are manual; status, internet, and speed checks run only
 as described above. An already-running backend check may finish after the page
 closes.

@@ -1,5 +1,4 @@
 import { useThemeContext } from '../contexts/ThemeContext'
-import NetworkSelector from './NetworkSelector'
 
 function DashboardControls() {
   const { isDarkMode, toggleTheme } = useThemeContext()
@@ -16,7 +15,6 @@ function DashboardControls() {
           <span className="router-toggle-track" aria-hidden="true"><span /></span>
           Dark mode
         </button>
-        <NetworkSelector />
     </div>
   )
 }

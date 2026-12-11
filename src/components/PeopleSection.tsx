@@ -14,8 +14,8 @@ function PeopleSection({ idPrefix = '', showAddPersonForm = true }: { idPrefix?:
           <h2 id={`${idPrefix}people-title`}>People</h2>
           <p>See who each device belongs to and update assignments below.</p>
         </div>
+        {showAddPersonForm && <AddPersonForm state={addPersonForm} idPrefix={idPrefix} className="people-heading-action intro-person-form" />}
       </div>
-      {showAddPersonForm && <AddPersonForm state={addPersonForm} idPrefix={idPrefix} />}
       <div className="people-grid">
         {people.map((person) => {
           const count = devices.filter((device) => assignments[device.id] === person.id).length
