@@ -1,5 +1,4 @@
-import AppHeader from './components/AppHeader'
-import Breadcrumb from './components/Breadcrumb'
+import DashboardControls from './components/DashboardControls'
 import NetworkView from './components/NetworkView'
 import PageFooter from './components/PageFooter'
 import { NetworkProvider } from './contexts/NetworkContext'
@@ -10,11 +9,9 @@ function AppContent() {
 
   return (
     <div className={`app-shell${isDarkMode ? ' theme-dark' : ''}`}>
-      <AppHeader />
       <main className="main">
-        <Breadcrumb />
         {themeError && <p className="storage-notice" role="alert">{themeError}</p>}
-        <NetworkView />
+        <NetworkView navigationActions={<DashboardControls />} />
         <PageFooter />
       </main>
     </div>

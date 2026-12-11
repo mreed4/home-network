@@ -34,6 +34,7 @@ function NetworkSelector() {
       }}
       onKeyDown={(event) => {
         if (event.key === 'Escape' && isOpen) {
+          event.preventDefault()
           setIsOpen(false)
           buttonRef.current?.focus()
         }

@@ -1,10 +1,23 @@
 # Homefield
 
-A Vite and React dashboard for visualizing a home network. Use the header menu
+A Vite and React dashboard for visualizing a home network. Use the network selector beside the breadcrumbs
 to switch between the Actual network and the Dummy network. The selected network
 is remembered in localStorage. The dummy network contains fictional devices and
 people; its people, assignments, and device types are saved separately from the
 actual network. The dummy network includes an example **New** device.
+The dashboard has **Overview** (summary and map), **Devices** (searchable full
+list), and **People** tabs. Breadcrumbs reflect the current tab; **Home** returns
+to Overview. Tabs support arrow keys, Home/End, direct links (`#devices`,
+`#people`, `#overview`), and browser Back/Forward. Switching tabs preserves
+filters and unfinished forms. **Detect devices** remains available on every tab,
+beside the network heading on desktop and below it on mobile.
+At 900px and below, a **Controls** button opens a compact panel for
+router visibility, theme, and network selection. It supports Escape, dismisses
+when clicking or tabbing outside, and leaves desktop controls inline.
+Last-scan time and live scan updates sit to the right of **Detect devices**.
+The scan notice floats at the top of the viewport without taking up layout
+space. It can be dismissed with its close button and returns after a new scan
+or network switch.
 The local discovery service scans only when requested; it does not connect to a
 router API. Search the full list and filter by status, person (including
 unassigned devices), or device type. Only one dropdown filter applies at a
@@ -27,7 +40,7 @@ conceptual view, not a discovery of physical router, switch, or mesh links.
 Each scan also reads the operating system's name for the scanned interface's
 network: the Windows connection profile, Linux NetworkManager connection name
 (requires `nmcli`), or macOS Wi-Fi name from `networksetup`. The name is saved
-with the scan and shown in the network selector, overview badge, map, and footer.
+with the scan and shown as the main heading, in the network selector, map, and footer.
 It describes the last scanned network, not necessarily the current connection.
 If the name is unavailable (for example, due to Wi-Fi privacy permissions or a
 wired macOS connection), a notice is shown and generic labels remain. Names do
@@ -46,7 +59,7 @@ Use **Show router** beside **Detect devices** to include or hide it across the d
 counts. Hiding it does not delete scan results or assignments. The router is
 hidden by default; the visibility setting is saved in localStorage and restored
 when the page is reloaded.
-Use the header toggle to switch between the default light theme and a blue-tinted
+Use the toggle beside the breadcrumbs to switch between the warm ivory light theme and a blue-tinted
 dark theme. The theme preference is saved in localStorage in the current browser.
 Shared theme and network state are provided by the contexts in `src/contexts`;
 device filtering and the add-person form remain local to their components.
