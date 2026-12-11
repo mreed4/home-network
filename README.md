@@ -75,6 +75,9 @@ the endpoint may be blocked. **Check unavailable** means the local service
 could not perform the check. The result reflects the computer's current route,
 which may use another interface or a VPN. The Dummy network shows a sample
 internet icon without making checks.
+Internet-check service errors appear in the shared dismissible floating notice,
+without moving page content. Dismissing an error is remembered across refreshes
+and repeated polls of the same error; checks and connectivity indicators continue.
 The device at `192.168.12.1` is marked **Router**; this is a hint based
 on its address, not a confirmed gateway, and the address can be reused.
 Use **Show router** beside **Detect devices** to include or hide it across the dashboard, including
@@ -100,11 +103,14 @@ Reduced-motion preferences disable the animation.
 
 ### Low-data speed history
 
-The **Speed** page includes current download/upload speed estimates, separate averages,
+The **Speed** page includes the most recent download/upload speed estimates, separate averages,
 and a bar chart with one bar per completed test. Use **Download** / **Upload**
-to change the chart metric. The chart is a compact, unboxed bar strip; hover
+to change the chart metric. The chart is a compact, unboxed bar strip with the
+newest test on the left; hover
 or keyboard-focus a bar for its speed and timestamp. Bars scale to the largest
 retained measurement for that metric, not to the provider reference.
+A dashed, labeled line marks the arithmetic average for the selected metric,
+using the same scale as the bars. Missing latency readings are excluded.
 The latest 100 results and the hourly schedule are
 saved in localStorage. Averages use all retained completed tests; failures do
 not become zero-speed samples. Refreshing or switching dashboard tabs does not
@@ -133,7 +139,7 @@ usage measurements or a full-capacity multi-connection speed test.
 New tests also record **TCP latency in milliseconds**, using curl's connection
 setup time minus DNS lookup time from the same download request. This adds no
 test traffic. It is not ICMP ping and may reflect a VPN or proxy. The Speed page
-shows current and average latency plus a **Latency** history option; lower is
+shows the most recent and average latency plus a **Latency** history option; lower is
 better. Existing history is preserved, with missing latency excluded from its
 chart and average rather than counted as zero.
 

@@ -833,16 +833,22 @@ h1 {
   box-shadow: 0 2px 6px rgba(46, 67, 88, 0.12);
 }
 .speed-chart {
+  --speed-chart-height: 88px;
   margin: 0;
   min-width: 0;
+  padding-top: 20px;
+}
+.speed-chart-plot {
+  position: relative;
 }
 .speed-chart-scroll {
+  position: relative;
   overflow-x: auto;
 }
 .speed-bars {
   display: flex;
   gap: 4px;
-  height: 88px;
+  height: var(--speed-chart-height);
   width: max-content;
   min-width: 100%;
   margin: 0;
@@ -877,6 +883,32 @@ h1 {
 }
 .speed-bars[data-metric="latencyMs"] .speed-bar {
   background: #6f9e91;
+}
+.speed-chart-average {
+  position: absolute;
+  top: 4px;
+  left: 2px;
+  right: 2px;
+  height: calc(var(--speed-chart-height) - 5px);
+  pointer-events: none;
+}
+.speed-average-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed #516b83;
+}
+.speed-average-label {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #f3f6f9;
+  color: #516b83;
+  font-size: 10px;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 .speed-note {
   font-size: 11px;
@@ -1150,6 +1182,7 @@ h1 {
   font-weight: 500;
 }
 .table-scroll {
+  position: relative;
   overflow-x: auto;
 }
 table {
@@ -2021,6 +2054,13 @@ footer > span:last-child {
 }
 .theme-dark .speed-bars {
   border-color: #253951;
+}
+.theme-dark .speed-average-line {
+  border-color: #b6cadd;
+}
+.theme-dark .speed-average-label {
+  background: #0b1524;
+  color: #b6cadd;
 }
 .theme-dark .speed-note a {
   color: #a7c7df;

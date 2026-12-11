@@ -13,11 +13,13 @@ import ResponsiveControls from './ResponsiveControls'
 import EventsSection from './EventsSection'
 import SpeedSection from './SpeedSection'
 import useSpeedHistory from '../hooks/useSpeedHistory'
+import useInternetStatus from '../hooks/useInternetStatus'
 
 function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
   const [activeTab, setActiveTab] = useState(readDashboardTab)
   const { storageError, canRetryAssignments, retryAssignments, categoryError, canRetryCategories, retryCategories, nameError, canRetryNames, retryNames, selectedNetwork, discovery, eventLog } = useNetworkContext()
   const speedHistory = useSpeedHistory(selectedNetwork === 'actual')
+  const internetStatus = useInternetStatus(selectedNetwork === 'actual', eventLog.addEvents)
 
   useEffect(() => {
     const updateTab = () => setActiveTab(readDashboardTab())
@@ -54,6 +56,7 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
         key={selectedNetwork}
         showScanControls={activeTab === 'overview' || activeTab === 'devices'}
         speedTest={activeTab === 'speed' ? speedHistory : undefined}
+        internetError={internetStatus.networkConnected ? internetStatus.error : null}
       />
       <label className="dashboard-page-menu">
         <span>Page</span>
@@ -93,7 +96,7 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
       {selectedNetwork === 'actual' && eventLog.error && <p className="storage-notice" role="alert">{eventLog.error}</p>}
       <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" tabIndex={0} hidden={activeTab !== 'overview'}>
         <OverviewGrid />
-        <NetworkMap />
+        <NetworkMap internetStatus={internetStatus} />
       </div>
       <div id="panel-devices" role="tabpanel" aria-labelledby="tab-devices" tabIndex={0} hidden={activeTab !== 'devices'}>
         <DevicesSection key={JSON.stringify([selectedNetwork, selectedNetwork === 'actual' ? discovery.snapshot?.networkKey : null])} />

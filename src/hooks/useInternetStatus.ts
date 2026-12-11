@@ -6,12 +6,34 @@ type InternetStatus = {
   error: string | null
 }
 
-function useInternetStatus(enabled: boolean, addEvents?: (events: readonly EventDraft[]) => void): InternetStatus {
+function useInternetStatus(enabled: boolean, addEvents?: (events: readonly EventDraft[]) => void) {
   const [status, setStatus] = useState<InternetStatus>({ state: 'checking', error: null })
   const lastResult = useRef<InternetStatus['state'] | null>(null)
+  const [networkConnected, setNetworkConnected] = useState(() => navigator.onLine !== false)
 
   useEffect(() => {
-    if (!enabled) return
+    let lastConnected = navigator.onLine !== false
+    const updateConnection = () => {
+      const connected = navigator.onLine !== false
+      if (connected === lastConnected) return
+      lastConnected = connected
+      setNetworkConnected(connected)
+      if (enabled) addEvents?.([{
+        source: 'live', level: connected ? 'info' : 'warning', networkKey: null, networkName: null,
+        message: connected ? 'Browser reports a network connection is available.' : 'Browser reports no network connection.',
+      }])
+    }
+    window.addEventListener('online', updateConnection)
+    window.addEventListener('offline', updateConnection)
+    setNetworkConnected(navigator.onLine !== false)
+    return () => {
+      window.removeEventListener('online', updateConnection)
+      window.removeEventListener('offline', updateConnection)
+    }
+  }, [enabled, addEvents])
+
+  useEffect(() => {
+    if (!enabled || !networkConnected) return
     let active = true
     let pending = false
     let controller: AbortController | null = null
@@ -76,9 +98,9 @@ function useInternetStatus(enabled: boolean, addEvents?: (events: readonly Event
       if (timeout !== null) clearTimeout(timeout)
       controller?.abort()
     }
-  }, [enabled, addEvents])
+  }, [enabled, networkConnected, addEvents])
 
-  return status
+  return { ...status, networkConnected }
 }
 
 export default useInternetStatus

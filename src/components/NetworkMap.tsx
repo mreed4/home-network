@@ -1,39 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ArrowUpRight, Globe, Router, X } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
 import { deviceGroups, statusLabels } from '../data/devices'
-import useInternetStatus from '../hooks/useInternetStatus'
+import type useInternetStatus from '../hooks/useInternetStatus'
 import NetworkItem from './NetworkItem'
 
-function NetworkMap() {
-  const { devices, discovery, selectedNetwork, eventLog } = useNetworkContext()
-  const addEvents = eventLog.addEvents
+function NetworkMap({ internetStatus }: { internetStatus: ReturnType<typeof useInternetStatus> }) {
+  const { devices, discovery, selectedNetwork } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
   const [showDevices, setShowDevices] = useState(false)
-  const [networkConnected, setNetworkConnected] = useState(() => navigator.onLine !== false)
-
-  useEffect(() => {
-    let lastConnected = navigator.onLine !== false
-    const updateConnection = () => {
-      const connected = navigator.onLine !== false
-      if (connected === lastConnected) return
-      lastConnected = connected
-      setNetworkConnected(connected)
-      if (!isDummy) addEvents([{
-        source: 'live', level: connected ? 'info' : 'warning', networkKey: null, networkName: null,
-        message: connected ? 'Browser reports a network connection is available.' : 'Browser reports no network connection.',
-      }])
-    }
-    window.addEventListener('online', updateConnection)
-    window.addEventListener('offline', updateConnection)
-    setNetworkConnected(navigator.onLine !== false)
-    return () => {
-      window.removeEventListener('online', updateConnection)
-      window.removeEventListener('offline', updateConnection)
-    }
-  }, [isDummy, addEvents])
-
-  const internetStatus = useInternetStatus(!isDummy && networkConnected, addEvents)
+  const { networkConnected } = internetStatus
   const internetState = isDummy ? 'sample' : !networkConnected ? 'unreachable' : internetStatus.state
   const internetLabel = !isDummy && !networkConnected ? 'Network offline' : {
     sample: 'Sample only',
@@ -111,7 +87,6 @@ function NetworkMap() {
           )}
         </div>
       </div>
-      {!isDummy && networkConnected && internetStatus.error && <p className="internet-error-notice" role="alert">Internet check: {internetStatus.error}</p>}
       {!isDummy && internetState === 'unreachable' && <p className="internet-error-notice">{networkConnected ? 'Internet access or the connectivity endpoint may be blocked.' : 'Your browser reports no network connection. Saved scan results are still shown.'}</p>}
       <div className="map-caption">
         <span>Network visualization</span>

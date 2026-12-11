@@ -1,20 +1,23 @@
 import { CircleHelp, X } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
-import useScanNotice from '../hooks/useScanNotice'
+import useNoticeDismissal from '../hooks/useNoticeDismissal'
 import ScanProgress from './ScanProgress'
 import type useSpeedHistory from '../hooks/useSpeedHistory'
 
 type Props = {
   showScanControls?: boolean
+  internetError?: string | null
   speedTest?: Pick<ReturnType<typeof useSpeedHistory>, 'testing' | 'canRunManual' | 'nextManualCheckAt' | 'runManualTest' | 'lastError' | 'dismissError'>
 }
 
-function NetworkIntro({ showScanControls = true, speedTest }: Props) {
+function NetworkIntro({ showScanControls = true, speedTest, internetError = null }: Props) {
   const { discovery, selectedNetwork, selectionError, routerVisibilityError } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
   const noticeKey = JSON.stringify(isDummy ? ['dummy', null, null] : ['actual', discovery.snapshot?.networkKey ?? null, discovery.snapshot?.scannedAt ?? null])
-  const notice = useScanNotice(noticeKey)
+  const notice = useNoticeDismissal(noticeKey)
+  const internetNotice = useNoticeDismissal(JSON.stringify(internetError), 'internet')
   const showSpeedError = !isDummy && !!speedTest?.lastError
+  const showInternetError = !isDummy && !!internetError && !internetNotice.dismissed
 
   return (
     <>
@@ -47,23 +50,26 @@ function NetworkIntro({ showScanControls = true, speedTest }: Props) {
         )}
       </section>
 
-      {(showSpeedError || (!notice.dismissed && (isDummy || !discovery.loading))) && <div className="scan-notice" role={showSpeedError ? 'alert' : undefined}>
+      {(showSpeedError || showInternetError || (!notice.dismissed && (isDummy || !discovery.loading))) && <div className="scan-notice" role={showSpeedError || showInternetError ? 'alert' : undefined}>
         <CircleHelp size={17} />
         {showSpeedError
           ? <p><strong>Speed test failed:</strong> {speedTest?.lastError} Previous measurements are unchanged. Automatic retry is scheduled.</p>
+          : showInternetError
+          ? <p><strong>Internet check:</strong> {internetError}</p>
           : isDummy
           ? <p><strong>You’re exploring a demo.</strong> Devices and network details are examples, not live data.</p>
           : <p><strong>{discovery.snapshot ? 'Showing the last scan.' : 'No scan yet.'}</strong> Results may be incomplete, out of date, or from a different network; scan to check the current network.</p>}
         <button
           type="button"
           className="dismiss-scan-notice"
-          aria-label={showSpeedError ? 'Dismiss speed test error' : 'Dismiss scan notice'}
-          onClick={showSpeedError ? speedTest?.dismissError : notice.dismiss}
+          aria-label={showSpeedError ? 'Dismiss speed test error' : showInternetError ? 'Dismiss internet check error' : 'Dismiss scan notice'}
+          onClick={showSpeedError ? speedTest?.dismissError : showInternetError ? internetNotice.dismiss : notice.dismiss}
         >
           <X size={16} aria-hidden="true" />
         </button>
       </div>}
       {notice.error && <p className="storage-notice" role="alert">{notice.error}</p>}
+      {!isDummy && internetNotice.error && <p className="storage-notice" role="alert">{internetNotice.error}</p>}
       {selectionError && <p className="storage-notice" role="alert">{selectionError}</p>}
       {!isDummy && routerVisibilityError && <p className="storage-notice discovery-error" role="alert">{routerVisibilityError}</p>}
       {!isDummy && discovery.error && <p className="storage-notice discovery-error" role="alert">{discovery.error}</p>}

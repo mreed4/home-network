@@ -32,7 +32,7 @@ function SpeedSection({ history }: { history: ReturnType<typeof useSpeedHistory>
             const unit = key === 'latencyMs' ? 'ms' : 'Mbps'
             return (
               <article className="speed-metric" key={key}>
-                <h3>{key === 'latencyMs' ? 'Current latency' : key === 'downloadMbps' ? 'Current download' : 'Current upload'}</h3>
+                <h3>{key === 'latencyMs' ? 'Most recent latency' : key === 'downloadMbps' ? 'Most recent download' : 'Most recent upload'}</h3>
                 <p className="speed-value">{value === undefined ? '--' : value.toFixed(1)} <span>{unit}</span></p>
                 {reference !== null && value !== undefined && <p className="speed-reference">{(value / reference * 100).toFixed(1)}% of {reference} Mbps reference</p>}
                 {key === 'latencyMs' && <p className="speed-reference">{value === undefined ? 'Available after a new test.' : 'TCP connection; lower is better.'}</p>}
@@ -56,7 +56,7 @@ function SpeedSection({ history }: { history: ReturnType<typeof useSpeedHistory>
         </div>
         <SpeedHistoryChart samples={history.samples} metric={metric} />
         <p className="speed-note">
-          Latest {speedHistoryLimit} tests, oldest to newest. Hover or focus a bar for its speed and time.
+          Latest {speedHistoryLimit} tests, newest on the left. Hover or focus a bar for its speed and time.
         </p>
         <p className="speed-note" role="status">
           {history.testing ? 'Measuring download, upload and latency...'
@@ -66,7 +66,7 @@ function SpeedSection({ history }: { history: ReturnType<typeof useSpeedHistory>
         <details className="speed-note">
           <summary>Test details and MINTernet sources</summary>
           <p>
-            Current speed means the latest completed estimate, not continuous traffic.
+            Most recent readings are from the latest completed test, not real-time measurements or continuous traffic.
             {' '}MINTernet's advertised typical ranges are reported by <a href={minternetSources.reported} target="_blank" rel="noreferrer">Michael Saves</a>
             {' '}and <a href={minternetSources.corroborated} target="_blank" rel="noreferrer">WhistleOut</a> (checked December 10, 2026).
             {' '}These are reference values, not a guarantee or a hard speed cap; measurements can exceed them.
