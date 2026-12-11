@@ -204,7 +204,8 @@
   padding-left: 24px;
   position: relative;
 }
-.group-nodes::before {
+.group-nodes::before,
+.group-nodes::after {
   --network-flow-direction: to bottom;
   --network-flow-head: 1px 21px;
   --network-flow-x: 0px;
@@ -212,15 +213,24 @@
   content: '';
   position: absolute;
   left: 0;
-  top: calc(var(--network-item-height) / 2 - 1px);
-  bottom: calc(var(--network-item-height) / 2 - 1px);
   width: 2px;
   background: var(--color-map-link-light);
+}
+.group-nodes::before {
+  --network-flow-direction: to top;
+  --network-flow-head: 1px 69px;
+  top: calc(var(--network-item-height) / 2 - 1px);
+  bottom: calc(100% - var(--network-split, 50%));
+}
+.group-nodes::after {
+  top: var(--network-split, 50%);
+  bottom: calc(var(--network-item-height) / 2 - 1px);
 }
 .group-node {
   position: relative;
 }
 .individual-nodes {
+  --network-split: calc(50% + 11px);
   margin-top: -22px;
 }
 .individual-nodes::before {
@@ -270,6 +280,7 @@
 .internet-link-sample,
 .map-connector,
 .group-nodes::before,
+.group-nodes::after,
 .group-node::before {
   background-image:
     radial-gradient(circle at var(--network-flow-head), var(--network-flow-color) 1px, transparent 1.2px),
@@ -277,14 +288,22 @@
       color-mix(in srgb, var(--network-flow-color) 55%, transparent) 20px,
       transparent 20px);
   background-size: 90px 90px;
-  animation: network-flow 1.875s linear infinite;
+  animation: network-flow 1.25s linear infinite;
+}
+.group-nodes::before {
+  animation-name: var(--network-branch-animation, network-flow-up);
 }
 @keyframes network-flow {
   to { background-position: var(--network-flow-x) var(--network-flow-y); }
 }
+@keyframes network-flow-up {
+  from { background-position: 0 100%; }
+  to { background-position: 0 calc(100% - 90px); }
+}
 .network-map[data-flow="stopped"] .internet-link,
 .network-map[data-flow="stopped"] .map-connector,
 .network-map[data-flow="stopped"] .group-nodes::before,
+.network-map[data-flow="stopped"] .group-nodes::after,
 .network-map[data-flow="stopped"] .group-node::before {
   animation: none;
   background-image: none;
@@ -294,6 +313,7 @@
   .internet-link-sample,
   .map-connector,
   .group-nodes::before,
+  .group-nodes::after,
   .group-node::before {
     animation: none;
     background-image: none;
@@ -325,7 +345,9 @@
 }
 .map-caption {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  gap: 4px 12px;
   padding: 14px 0;
   color: var(--color-blue-079);
   font-size: var(--font-size-10);

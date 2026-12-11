@@ -107,7 +107,8 @@ Only the map sits inside its card; the section heading, notices, and captions si
 In the horizontal layout, connector lines stretch to fill the available width
 while the cards keep their fixed size.
 Green dots with fading trails simulate data flow along 2px connector lines; they are
-decorative, not live traffic measurements. Internet flow is shown only when
+decorative, not actual data speeds or live traffic measurements. Branch flow moves outward from the
+split on wide layouts and downward on narrow layouts. Internet flow is shown only when
 reachable or viewing the sample network. When the browser reports no network
 connection or the internet endpoint is unreachable, all flow stops; saved scan
 results remain visible. An unreachable result is retained during the next check.

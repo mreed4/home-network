@@ -93,8 +93,15 @@
     padding-left: 61px;
   }
   .group-nodes::before {
+    --network-branch-animation: network-flow;
+    --network-flow-direction: to bottom;
+    --network-flow-head: 1px 21px;
     left: 37px;
     top: 0;
+    bottom: calc(var(--network-item-height) / 2 - 1px);
+  }
+  .group-nodes::after {
+    display: none;
   }
   .individual-nodes {
     margin-top: 0;

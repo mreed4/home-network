@@ -221,7 +221,8 @@
 .theme-dark .map-connector {
   background-color: var(--color-map-link-dark);
 }
-.theme-dark .group-nodes::before {
+.theme-dark .group-nodes::before,
+.theme-dark .group-nodes::after {
   background-color: var(--color-map-link-dark);
 }
 .theme-dark .group-node::before {

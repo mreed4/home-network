@@ -96,7 +96,7 @@ function NetworkMap({ internetStatus, demoInternet, idPrefix = '' }: { internetS
       </div>
       {!isDummy && !networkConnected && <p className="internet-error-notice">Your browser reports no network connection. Saved scan results are still shown.</p>}
       <div className="map-caption">
-        <span>Network visualization</span>
+        <span>Network visualization. Flow is illustrative, not actual data speeds.</span>
         <span>{isDummy ? 'Based on sample devices' : discovery.snapshot ? 'Based on the last scan' : 'No scan results yet'} <ArrowUpRight size={14} /></span>
       </div>
     </section>
