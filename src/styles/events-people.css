@@ -67,18 +67,18 @@
   font-size: var(--font-size-10);
 }
 .event-source {
-  background: var(--color-blue-142);
+  background: var(--color-hover-light);
   color: var(--color-strong-text-light);
   padding: 3px 7px;
   border-radius: 20px;
 }
 .event-error .event-content > p {
-  color: var(--color-red-004);
+  color: var(--color-error-light);
 }
 .add-person-form label {
   display: block;
   margin-bottom: 7px;
-  color: var(--color-blue-050);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-700);
 }
@@ -91,10 +91,10 @@
   min-width: 0;
   width: 220px;
   padding: 10px 12px;
-  border: 1px solid var(--color-blue-121);
+  border: 1px solid var(--color-control-border-light);
   border-radius: 9px;
   background: var(--color-white);
-  color: var(--color-blue-037);
+  color: var(--color-strong-text-light);
   font-size: var(--font-size-12);
 }
 .add-person-controls input:disabled {
@@ -146,8 +146,8 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--color-blue-137);
-  color: var(--color-blue-054);
+  background: var(--color-hover-light);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-14);
   font-weight: var(--font-weight-700);
 }
@@ -161,7 +161,7 @@
 }
 .person-card small {
   margin-top: 4px;
-  color: var(--color-blue-079);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-11);
 }
 .storage-notice {

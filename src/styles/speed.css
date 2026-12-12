@@ -28,7 +28,7 @@
 }
 .speed-metric h3 {
   margin: 0;
-  color: var(--color-blue-049);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-500);
 }
@@ -104,14 +104,11 @@
   background: var(--color-blue-060);
   border-radius: 2px 2px 0 0;
 }
-.speed-bar-item:not(:first-child) .speed-bar {
-  opacity: 0.55;
-}
 .speed-bars[data-metric="uploadMbps"] .speed-bar {
   background: var(--color-violet-002);
 }
 .speed-bars[data-metric="latencyMs"] .speed-bar {
-  background: var(--color-green-007);
+  background: var(--color-chart-green-light);
 }
 .speed-chart-average {
   position: absolute;
@@ -125,7 +122,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px dashed var(--color-blue-044);
+  border-top: 1px dashed var(--color-muted-text-light);
 }
 .speed-average-label {
   position: absolute;
@@ -134,7 +131,7 @@
   padding: 1px 5px;
   border-radius: 3px;
   background: var(--color-canvas-light);
-  color: var(--color-blue-044);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-10);
   line-height: var(--line-height-1-4);
   white-space: nowrap;

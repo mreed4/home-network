@@ -3,7 +3,7 @@ footer {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: var(--color-blue-082);
+  color: var(--color-muted-text-light);
   margin-top: 30px;
   font-size: var(--font-size-9);
 }

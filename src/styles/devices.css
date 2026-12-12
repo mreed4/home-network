@@ -14,8 +14,8 @@
   font-size: var(--font-size-11);
   letter-spacing: var(--letter-spacing-normal);
   vertical-align: 3px;
-  background: var(--color-green-016);
-  color: var(--color-green-005);
+  background: var(--color-hover-light);
+  color: var(--color-muted-text-light);
   border-radius: 20px;
   padding: 4px 8px;
   margin-left: 4px;
@@ -25,18 +25,18 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  border: 1px solid var(--color-green-015);
+  border: 1px solid var(--color-control-border-light);
   background: var(--color-white);
   border-radius: 9px;
   padding: 0 12px;
-  color: var(--color-neutral-005);
+  color: var(--color-muted-text-light);
 }
 .search-wrap input {
   width: 100%;
   height: 39px;
   border: 0;
   background: transparent;
-  color: var(--color-green-001);
+  color: var(--color-blue-024);
   font-size: var(--font-size-12);
   outline: none;
 }
@@ -48,7 +48,7 @@
   outline: none;
 }
 .search-wrap input::placeholder {
-  color: var(--color-neutral-008);
+  color: var(--color-muted-text-light);
 }
 .device-panel {
   overflow: hidden;
@@ -66,7 +66,7 @@
   flex-wrap: wrap;
   gap: 12px;
   padding: 14px 20px;
-  border-bottom: 1px solid var(--color-green-018);
+  border-bottom: 1px solid var(--color-border-light);
 }
 .filters {
   display: flex;
@@ -91,10 +91,10 @@
 .filters select,
 .reset-filters {
   padding: 7px 9px;
-  border: 1px solid var(--color-blue-121);
+  border: 1px solid var(--color-control-border-light);
   border-radius: 7px;
   background: var(--color-white);
-  color: var(--color-blue-042);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-12);
 }
 .filters select {
@@ -113,10 +113,10 @@
   text-align: left;
 }
 .sort-header:hover {
-  color: var(--color-blue-036);
+  color: var(--color-strong-text-light);
 }
 .results-count {
-  color: var(--color-neutral-007);
+  color: var(--color-muted-text-light);
   letter-spacing: var(--letter-spacing-normal);
   font-weight: var(--font-weight-500);
 }
@@ -132,8 +132,8 @@ table {
   text-align: left;
 }
 th {
-  background: var(--color-green-021);
-  color: var(--color-neutral-006);
+  background: var(--color-canvas-light);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-9);
   padding: 13px 22px;
 }
@@ -170,8 +170,8 @@ tbody tr:first-child td {
   overflow-wrap: anywhere;
 }
 .device-icon {
-  background: var(--color-blue-142);
-  color: var(--color-blue-076);
+  background: var(--color-hover-light);
+  color: var(--color-action-light);
 }
 .device-name strong {
   display: block;
@@ -190,7 +190,7 @@ tbody tr:first-child td {
   padding: 3px 7px;
   border-radius: 20px;
   background: var(--color-green-017);
-  color: var(--color-green-003);
+  color: var(--color-green-001);
   font-size: var(--font-size-10);
   font-weight: var(--font-weight-700);
 }
@@ -205,12 +205,12 @@ tbody tr:first-child td {
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
-  color: var(--color-blue-053);
+  color: var(--color-muted-text-light);
 }
 .rename-device-button:hover:not(:disabled),
 .rename-device-form button:hover:not(:disabled) {
-  background: var(--color-blue-135);
-  color: var(--color-blue-036);
+  background: var(--color-hover-light);
+  color: var(--color-strong-text-light);
 }
 .rename-device-form {
   position: absolute;
@@ -230,9 +230,9 @@ tbody tr:first-child td {
   height: 28px;
   min-width: 0;
   padding: 0 6px;
-  border: 1px solid var(--color-blue-121);
+  border: 1px solid var(--color-control-border-light);
   border-radius: 6px;
-  color: var(--color-blue-037);
+  color: var(--color-strong-text-light);
   background: var(--color-white);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-700);
@@ -242,19 +242,19 @@ tbody tr:first-child td {
   outline-offset: 0;
 }
 .rename-device-form .rename-device-save {
-  color: var(--color-green-002);
+  color: var(--color-green-001);
 }
 .device-name small {
   display: block;
-  color: var(--color-neutral-004);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-11);
   margin-top: 4px;
 }
 .device-name .rename-device-error {
-  color: var(--color-red-004);
+  color: var(--color-error-light);
 }
 .ip-address {
-  color: var(--color-neutral-001);
+  color: var(--color-muted-text-light);
   font-variant-numeric: tabular-nums;
 }
 .mac-address {
@@ -265,11 +265,11 @@ tbody tr:first-child td {
 .person-select {
   width: 100%;
   max-width: 145px;
-  border: 1px solid var(--color-blue-121);
+  border: 1px solid var(--color-control-border-light);
   border-radius: 7px;
   padding: 7px 25px 7px 9px;
   background: var(--color-white);
-  color: var(--color-blue-037);
+  color: var(--color-strong-text-light);
   font-size: var(--font-size-11);
 }
 .status {
@@ -288,18 +288,18 @@ tbody tr:first-child td {
   background: currentColor;
 }
 .status.online {
-  color: var(--color-green-006);
-  background: var(--color-green-019);
+  color: var(--color-green-001);
+  background: var(--color-green-017);
 }
 .status.offline,
 .status.unknown,
 .status.not-seen {
-  color: var(--color-neutral-002);
-  background: var(--color-green-020);
+  color: var(--color-muted-text-light);
+  background: var(--color-hover-light);
 }
 .empty-state {
   text-align: center;
   padding: 35px;
-  color: var(--color-blue-068);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-13);
 }

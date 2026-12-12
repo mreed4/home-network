@@ -61,7 +61,7 @@ input:focus-visible {
   border: 1px solid var(--color-control-border-light);
   border-radius: 10px;
   background: var(--color-white);
-  color: var(--color-blue-042);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-700);
 }
@@ -94,7 +94,7 @@ footer {
   border-radius: 30px;
   padding: 8px 11px;
   background: var(--color-white);
-  color: var(--color-blue-042);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-11);
   font-weight: var(--font-weight-700);
   white-space: nowrap;
@@ -112,7 +112,7 @@ footer {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--color-green-009);
+  background: var(--color-green-004);
 }
 .network-options {
   position: absolute;
@@ -124,11 +124,11 @@ footer {
   background: var(--color-white);
   border: 1px solid var(--color-control-border-light);
   border-radius: 13px;
-  box-shadow: 0 12px 30px var(--color-alpha-slate-13);
+  box-shadow: 0 12px 30px var(--color-alpha-slate-12);
 }
 .network-options-heading {
   padding: 9px 10px 7px;
-  color: var(--color-blue-066);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-9);
   font-weight: var(--font-weight-700);
   letter-spacing: var(--letter-spacing-caps);
@@ -142,7 +142,7 @@ footer {
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: var(--color-blue-051);
+  color: var(--color-muted-text-light);
   text-align: left;
 }
 .network-option:hover,
@@ -156,8 +156,8 @@ footer {
   width: 35px;
   height: 35px;
   border-radius: 9px;
-  background: var(--color-blue-135);
-  color: var(--color-blue-052);
+  background: var(--color-hover-light);
+  color: var(--color-action-light);
 }
 .network-option-text {
   display: grid;
@@ -167,11 +167,11 @@ footer {
   gap: 3px;
 }
 .network-option-text strong {
-  color: var(--color-blue-037);
+  color: var(--color-strong-text-light);
   font-size: var(--font-size-12);
 }
 .network-option-text small {
-  color: var(--color-blue-066);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-10);
 }
 .main {
@@ -181,7 +181,7 @@ footer {
   width: 86%;
 }
 .breadcrumb {
-  color: var(--color-blue-073);
+  color: var(--color-muted-text-light);
   flex-shrink: 0;
   font-size: var(--font-size-9);
   text-transform: uppercase;
@@ -198,7 +198,7 @@ footer {
   color: var(--color-blue-119);
 }
 .breadcrumb strong {
-  color: var(--color-blue-049);
+  color: var(--color-muted-text-light);
 }
 .dashboard-page-menu,
 .speed-metric-menu {
@@ -206,7 +206,7 @@ footer {
   align-items: center;
   gap: 12px;
   margin-bottom: 26px;
-  color: var(--color-blue-049);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-12);
 }
 .dashboard-page-menu select,
@@ -244,7 +244,7 @@ footer {
   z-index: 1;
   padding: 10px 14px;
   border-radius: 11px;
-  color: var(--color-blue-047);
+  color: var(--color-muted-text-light);
   text-decoration: none;
   font-size: var(--font-size-13);
   font-weight: var(--font-weight-700);
@@ -253,14 +253,14 @@ footer {
 .dashboard-tabs a:hover,
 .speed-metric-selector button:hover,
 .overview-view-selector button:hover {
-  background: var(--color-blue-129);
+  background: var(--color-border-light);
 }
 .dashboard-tabs a[aria-selected="true"],
 .speed-metric-selector button[aria-pressed="true"],
 .overview-view-selector button[aria-pressed="true"] {
   background: var(--indicator-background);
   box-shadow: var(--indicator-shadow);
-  color: var(--color-blue-036);
+  color: var(--color-strong-text-light);
 }
 .dashboard-tabs::before,
 .speed-metric-selector::before,
@@ -352,14 +352,14 @@ footer {
   margin-bottom: 26px;
 }
 .eyebrow {
-  color: var(--color-blue-058);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-10);
 }
 .eyebrow-line {
   display: inline-block;
   width: 22px;
   height: 2px;
-  background: var(--color-blue-081);
+  background: var(--color-blue-060);
   vertical-align: middle;
   margin-right: 8px;
 }
@@ -396,7 +396,7 @@ h1 {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--color-blue-079);
+  background: var(--color-muted-text-dark);
 }
 .internet-status-dot[data-state="reachable"],
 .internet-status-dot[data-state="unreachable"] {
@@ -438,7 +438,7 @@ h1 {
 }
 .intro p,
 .section-heading p {
-  color: var(--color-blue-062);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-14);
   line-height: var(--line-height-1-5);
 }
@@ -457,20 +457,20 @@ h1 {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--color-blue-046);
-  background: var(--color-blue-143);
-  border: 1px solid var(--color-blue-123);
+  color: var(--color-muted-text-light);
+  background: var(--color-hover-light);
+  border: 1px solid var(--color-control-border-light);
   border-radius: 10px;
   padding: 12px 15px;
   font-size: var(--font-size-12);
-  box-shadow: 0 8px 28px var(--color-alpha-slate-16);
+  box-shadow: 0 8px 28px var(--color-alpha-slate-12);
 }
 .scan-notice svg {
   flex-shrink: 0;
-  color: var(--color-blue-077);
+  color: var(--color-blue-060);
 }
 .scan-notice strong {
-  color: var(--color-blue-039);
+  color: var(--color-strong-text-light);
 }
 .dismiss-scan-notice {
   display: grid;
@@ -484,7 +484,7 @@ h1 {
   color: inherit;
 }
 .dismiss-scan-notice:hover {
-  background: var(--color-alpha-blue-12);
+  background: var(--color-alpha-slate-12);
 }
 .scan-action {
   display: flex;
@@ -499,7 +499,7 @@ h1 {
   flex: 1;
   font-style: italic;
   text-align: right;
-  color: var(--color-blue-059);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-11);
   line-height: var(--line-height-1-5);
 }
@@ -523,7 +523,7 @@ h1 {
   font-weight: var(--font-weight-700);
 }
 .discovery-button:hover:not(:disabled) {
-  background: var(--color-blue-034);
+  background: var(--color-strong-text-light);
 }
 .router-toggle {
   display: inline-flex;
@@ -532,7 +532,7 @@ h1 {
   border: 0;
   padding: 6px 0;
   background: transparent;
-  color: var(--color-blue-047);
+  color: var(--color-muted-text-light);
   font-size: var(--font-size-12);
   font-weight: var(--font-weight-700);
   flex-shrink: 0;
@@ -542,7 +542,7 @@ h1 {
   height: 18px;
   padding: 2px;
   border-radius: 20px;
-  background: var(--color-blue-103);
+  background: var(--color-muted-text-dark);
 }
 .router-toggle-track span {
   display: block;
