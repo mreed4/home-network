@@ -65,6 +65,7 @@ function NetworkMap({ internetStatus, demoInternet, idPrefix = '' }: { internetS
             <>
               <div className="map-connector" aria-hidden="true" />
               <div className={`group-nodes${showDevices ? ' individual-nodes' : ''}`}>
+                <span className="network-flow-glow" aria-hidden="true" />
                 {groups.map(({ name, icon: Icon, className, devices: members }) => showDevices ? (
                   <div key={name} className="map-device-group" role="group" aria-label={`${name} devices`}>
                     <h3>{name} <span>({members.length})</span></h3>

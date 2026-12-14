@@ -93,7 +93,7 @@
   --network-item-height: 75px;
   --network-flow-color: var(--color-green-004);
   --network-flow-direction: to right;
-  --network-flow-head: 21px 1px;
+  --network-flow-head: 21px 0.5px;
   --network-flow-x: 90px;
   --network-flow-y: 0px;
   display: flex;
@@ -159,15 +159,15 @@
 }
 .internet-link {
   flex: 1 0 35px;
-  border-top: 2px solid var(--color-map-link-light);
+  border-top: 1px solid var(--color-map-link-light);
 }
 .internet-link-unreachable {
-  border-top: 2px dashed var(--color-red-006);
+  border-top: 1px dashed var(--color-red-006);
 }
 .internet-link-checking,
 .internet-link-unknown,
 .internet-link-sample {
-  border-top: 2px dashed var(--color-neutral-003);
+  border-top: 1px dashed var(--color-neutral-003);
 }
 .network-item strong {
   display: block;
@@ -189,7 +189,7 @@
   font-size: var(--font-size-12);
 }
 .map-connector {
-  height: 2px;
+  height: 1px;
   background: var(--color-map-link-light);
   flex: 1 0 35px;
   min-width: 35px;
@@ -207,24 +207,24 @@
 .group-nodes::before,
 .group-nodes::after {
   --network-flow-direction: to bottom;
-  --network-flow-head: 1px 21px;
+  --network-flow-head: 0.5px 21px;
   --network-flow-x: 0px;
   --network-flow-y: 90px;
   content: '';
   position: absolute;
   left: 0;
-  width: 2px;
+  width: 1px;
   background: var(--color-map-link-light);
 }
 .group-nodes::before {
   --network-flow-direction: to top;
-  --network-flow-head: 1px 69px;
-  top: calc(var(--network-item-height) / 2 - 1px);
+  --network-flow-head: 0.5px 69px;
+  top: calc(var(--network-item-height) / 2 - 0.5px);
   bottom: calc(100% - var(--network-split, 50%));
 }
 .group-nodes::after {
   top: var(--network-split, 50%);
-  bottom: calc(var(--network-item-height) / 2 - 1px);
+  bottom: calc(var(--network-item-height) / 2 - 0.5px);
 }
 .group-node {
   position: relative;
@@ -234,7 +234,7 @@
   margin-top: -22px;
 }
 .individual-nodes::before {
-  top: calc(22px + var(--network-item-height) / 2 - 1px);
+  top: calc(22px + var(--network-item-height) / 2 - 0.5px);
 }
 .map-device-group {
   position: relative;
@@ -264,15 +264,16 @@
 .group-node::before {
   content: '';
   position: absolute;
-  top: calc(50% - 1px);
+  top: calc(50% - 0.5px);
   left: -25px;
   width: 24px;
-  height: 2px;
+  height: 1px;
   background-color: var(--color-map-link-light);
 }
 .internet-link-reachable,
 .internet-link-sample {
-  height: 2px;
+  position: relative;
+  height: 1px;
   border: 0;
   background-color: var(--color-map-link-light);
 }
@@ -289,6 +290,70 @@
       transparent 20px);
   background-size: 90px 90px;
   animation: network-flow 1.25s linear infinite;
+}
+.internet-link-reachable::after,
+.internet-link-sample::after,
+.map-connector::after,
+.group-node::after {
+  --network-flow-glow-head: 21px 2.5px;
+  content: '';
+  position: absolute;
+  inset: -2px 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      circle at var(--network-flow-glow-head),
+      color-mix(in srgb, var(--network-flow-color) 40%, transparent) 0,
+      color-mix(in srgb, var(--network-flow-color) 18%, transparent) 1.5px,
+      transparent 2.5px
+    );
+  background-size: 90px 90px;
+  animation: network-flow 1.25s linear infinite;
+}
+.group-node::after {
+  inset: auto;
+  top: calc(50% - 2.5px);
+  left: -25px;
+  width: 24px;
+  height: 5px;
+}
+.network-flow-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.network-flow-glow::before,
+.network-flow-glow::after {
+  --network-flow-x: 0px;
+  --network-flow-y: 90px;
+  content: '';
+  position: absolute;
+  left: -2px;
+  width: 5px;
+  background-image:
+    radial-gradient(
+      circle at var(--network-flow-glow-head),
+      color-mix(in srgb, var(--network-flow-color) 40%, transparent) 0,
+      color-mix(in srgb, var(--network-flow-color) 18%, transparent) 1.5px,
+      transparent 2.5px
+    );
+  background-size: 90px 90px;
+  animation: network-flow 1.25s linear infinite;
+}
+.network-flow-glow::before {
+  --network-flow-glow-head: 2.5px 69px;
+  top: calc(var(--network-item-height) / 2 - 0.5px);
+  bottom: calc(100% - var(--network-split, 50%));
+  animation-name: network-flow-up;
+}
+.network-flow-glow::after {
+  --network-flow-glow-head: 2.5px 21px;
+  top: var(--network-split, 50%);
+  bottom: calc(var(--network-item-height) / 2 - 0.5px);
+}
+.individual-nodes .network-flow-glow::before {
+  top: calc(22px + var(--network-item-height) / 2 - 0.5px);
 }
 .group-nodes::before {
   animation-name: var(--network-branch-animation, network-flow-up);
@@ -308,6 +373,15 @@
   animation: none;
   background-image: none;
 }
+.network-map[data-flow="stopped"] .internet-link-reachable::after,
+.network-map[data-flow="stopped"] .internet-link-sample::after,
+.network-map[data-flow="stopped"] .map-connector::after,
+.network-map[data-flow="stopped"] .group-nodes .network-flow-glow::before,
+.network-map[data-flow="stopped"] .group-nodes .network-flow-glow::after,
+.network-map[data-flow="stopped"] .group-node::after {
+  animation: none;
+  background-image: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .internet-link-reachable,
   .internet-link-sample,
@@ -315,6 +389,15 @@
   .group-nodes::before,
   .group-nodes::after,
   .group-node::before {
+    animation: none;
+    background-image: none;
+  }
+  .internet-link-reachable::after,
+  .internet-link-sample::after,
+  .map-connector::after,
+  .network-flow-glow::before,
+  .network-flow-glow::after,
+  .group-node::after {
     animation: none;
     background-image: none;
   }
