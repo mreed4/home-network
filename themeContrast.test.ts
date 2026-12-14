@@ -131,6 +131,12 @@ describe('theme text contrast', () => {
 })
 
 describe('speed chart contrast', () => {
+  it('dims older measurements without hiding them', () => {
+    const opacity = Number(declaration('.speed-bar-item:not(:first-child) .speed-bar', 'opacity'))
+    expect(opacity).toBeGreaterThan(0)
+    expect(opacity).toBeLessThan(1)
+  })
+
   for (const theme of ['light', 'dark'] as const) {
     for (const selector of [
       '.speed-bar',

@@ -101,14 +101,17 @@
 .speed-bar {
   display: block;
   width: 100%;
-  background: var(--color-blue-060);
+  background: var(--color-chart-blue-light);
   border-radius: 2px 2px 0 0;
 }
+.speed-bar-item:not(:first-child) .speed-bar {
+  opacity: 0.6;
+}
 .speed-bars[data-metric="uploadMbps"] .speed-bar {
-  background: var(--color-violet-002);
+  background: var(--color-chart-violet-light);
 }
 .speed-bars[data-metric="latencyMs"] .speed-bar {
-  background: var(--color-chart-green-light);
+  background: var(--color-chart-bar-green-light);
 }
 .speed-chart-average {
   position: absolute;
