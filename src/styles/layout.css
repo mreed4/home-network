@@ -79,7 +79,7 @@ input:focus-visible {
 .results-count,
 thead,
 footer {
-  font-size: var(--font-size-10);
+  font-size: var(--font-size-12);
   font-weight: var(--font-weight-700);
   letter-spacing: var(--letter-spacing-caps);
 }
@@ -95,7 +95,7 @@ footer {
   padding: 8px 11px;
   background: var(--color-white);
   color: var(--color-muted-text-light);
-  font-size: var(--font-size-11);
+  font-size: var(--font-size-12);
   font-weight: var(--font-weight-700);
   white-space: nowrap;
 }
@@ -172,7 +172,7 @@ footer {
 }
 .network-option-text small {
   color: var(--color-muted-text-light);
-  font-size: var(--font-size-10);
+  font-size: var(--font-size-12);
 }
 .main {
   max-width: 1200px;
@@ -246,9 +246,9 @@ footer {
   border-radius: 11px;
   color: var(--color-muted-text-light);
   text-decoration: none;
-  font-size: var(--font-size-13);
+  font-size: var(--font-size-12);
   font-weight: var(--font-weight-700);
-  line-height: normal;
+  line-height: var(--line-height-1-2);
 }
 .dashboard-tabs a:hover,
 .speed-metric-selector button:hover,
@@ -353,7 +353,7 @@ footer {
 }
 .eyebrow {
   color: var(--color-muted-text-light);
-  font-size: var(--font-size-10);
+  font-size: var(--font-size-12);
 }
 .eyebrow-line {
   display: inline-block;
@@ -374,7 +374,7 @@ h2 {
   letter-spacing: var(--letter-spacing-tight);
 }
 h1 {
-  font-size: var(--font-size-38);
+  font-size: var(--font-size-32);
   line-height: var(--line-height-1-2);
   font-weight: var(--font-weight-800);
   margin: 10px 0 9px;
@@ -439,7 +439,7 @@ h1 {
 .intro p,
 .section-heading p {
   color: var(--color-muted-text-light);
-  font-size: var(--font-size-14);
+  font-size: var(--font-size-16);
   line-height: var(--line-height-1-5);
 }
 .intro > div {
@@ -500,7 +500,7 @@ h1 {
   font-style: italic;
   text-align: right;
   color: var(--color-muted-text-light);
-  font-size: var(--font-size-11);
+  font-size: var(--font-size-12);
   line-height: var(--line-height-1-5);
 }
 .scan-action .scan-progress {

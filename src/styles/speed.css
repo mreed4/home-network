@@ -30,11 +30,11 @@
   margin: 0;
   color: var(--color-muted-text-light);
   font-size: var(--font-size-12);
-  font-weight: var(--font-weight-500);
+  font-weight: var(--font-weight-600);
 }
 .speed-value {
   margin: 12px 0 8px;
-  font-size: var(--font-size-30);
+  font-size: var(--font-size-32);
   font-weight: var(--font-weight-700);
 }
 .speed-value span,
@@ -132,12 +132,12 @@
   border-radius: 3px;
   background: var(--color-canvas-light);
   color: var(--color-muted-text-light);
-  font-size: var(--font-size-10);
-  line-height: var(--line-height-1-4);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-1-5);
   white-space: nowrap;
 }
 .speed-note {
-  font-size: var(--font-size-11);
+  font-size: var(--font-size-footnote);
   margin-top: 14px;
 }
 .speed-note a {

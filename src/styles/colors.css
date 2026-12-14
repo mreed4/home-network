@@ -1,53 +1,54 @@
 :root {
+  /* Light theme surfaces, borders, and text */
   --color-white: #fff;
+  --color-canvas-light: #f3f6f9;
+  --color-hover-light: #edf2f7;
+  --color-blue-136: #e9edf1;
+  --color-border-light: #e0e7ef;
+  --color-control-border-light: #dce4ec;
+  --color-blue-119: #cbd6e1;
+  --color-blue-024: #2e4053;
+  --color-strong-text-light: #415b73;
+  --color-muted-text-light: #52677e;
+
+  /* Dark theme surfaces, borders, and text */
+  --color-canvas-dark: #0b1524;
+  --color-surface-dark: #111f33;
+  --color-control-surface-dark: #14273e;
+  --color-action-dark: #1b3550;
+  --color-blue-016: #273244;
+  --color-border-dark: #253951;
+  --color-blue-026: #25445e;
+  --color-control-border-dark: #2b4560;
+  --color-blue-040: #3a6685;
+  --color-blue-045: #3982aa;
+  --color-muted-text-dark: #91a6ba;
+  --color-blue-114: #9bcbed;
+  --color-control-text-dark: #b5cbe0;
+  --color-strong-text-dark: #d9e6f2;
+
+  /* Actions and focus indicators */
+  --color-action-light: #486780;
+  --color-focus-light: #557a99;
+  --color-focus-dark: #72c7f1;
+
+  /* Network and device status */
+  --color-green-001: #304a38;
+  --color-green-004: #58a875;
+  --color-green-012: #8fd7c2;
+  --color-green-017: #e8f1e8;
+  --color-blue-012: #1b3544;
+  --color-blue-056: #73889a;
+  --color-neutral-003: #a3afa5;
+  --color-map-link-light: #dbe8dd;
+  --color-map-link-dark: #31516b;
+
+  /* Alerts and warnings */
   --color-amber-001: #5f4931;
   --color-amber-002: #865c2f;
   --color-amber-003: #f0c99a;
   --color-amber-004: #f0d7b8;
   --color-amber-005: #fff8ef;
-  --color-canvas-dark: #0b1524;
-  --color-surface-dark: #111f33;
-  --color-control-surface-dark: #14273e;
-  --color-blue-012: #1b3544;
-  --color-action-dark: #1b3550;
-  --color-blue-016: #273244;
-  --color-border-dark: #253951;
-  --color-blue-022: #2b304b;
-  --color-blue-024: #2e4053;
-  --color-blue-026: #25445e;
-  --color-control-border-dark: #2b4560;
-  --color-map-link-dark: #31516b;
-  --color-strong-text-light: #415b73;
-  --color-blue-040: #3a6685;
-  --color-action-light: #486780;
-  --color-blue-045: #3982aa;
-  --color-focus-light: #557a99;
-  --color-muted-text-light: #52677e;
-  --color-blue-056: #73889a;
-  --color-blue-060: #688eaf;
-  --color-blue-061: #7b9ba0;
-  --color-muted-text-dark: #91a6ba;
-  --color-blue-089: #9c91bb;
-  --color-focus-dark: #72c7f1;
-  --color-blue-114: #9bcbed;
-  --color-control-text-dark: #b5cbe0;
-  --color-blue-118: #b5b6e4;
-  --color-blue-119: #cbd6e1;
-  --color-control-border-light: #dce4ec;
-  --color-strong-text-dark: #d9e6f2;
-  --color-border-light: #e0e7ef;
-  --color-blue-136: #e9edf1;
-  --color-hover-light: #edf2f7;
-  --color-blue-141: #f0edf7;
-  --color-canvas-light: #f3f6f9;
-  --color-green-001: #304a38;
-  --color-chart-green-light: #527a5d;
-  --color-green-004: #58a875;
-  --color-green-011: #88b9ab;
-  --color-green-012: #8fd7c2;
-  --color-map-link-light: #dbe8dd;
-  --color-green-017: #e8f1e8;
-  --color-neutral-003: #a3afa5;
   --color-red-001: #342b25;
   --color-red-002: #422c35;
   --color-red-003: #854e51;
@@ -56,10 +57,22 @@
   --color-red-008: #e48d7c;
   --color-error-dark: #ffb59d;
   --color-red-012: #fff0ed;
+
+  /* Map and chart accents */
+  --color-blue-022: #2b304b;
+  --color-blue-060: #688eaf;
+  --color-blue-061: #7b9ba0;
+  --color-blue-089: #9c91bb;
+  --color-blue-118: #b5b6e4;
+  --color-blue-141: #f0edf7;
+  --color-chart-green-light: #527a5d;
+  --color-green-011: #88b9ab;
   --color-violet-001: #3a3340;
   --color-violet-002: #9785af;
   --color-violet-003: #b3a0d4;
   --color-violet-004: #d4a9ca;
+
+  /* Shadows and overlays */
   --color-alpha-black-24: rgba(0, 0, 0, 0.24);
   --color-alpha-black-35: rgba(0, 0, 0, 0.35);
   --color-alpha-slate-035: rgba(46, 67, 88, 0.035);

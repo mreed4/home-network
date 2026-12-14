@@ -130,7 +130,7 @@
     width: 100%;
   }
   h1 {
-    font-size: var(--font-size-30);
+    font-size: var(--font-size-32);
   }
   .overview-grid,
   .speed-metrics {
@@ -140,7 +140,7 @@
     padding: 15px 11px;
   }
   .card-label {
-    font-size: var(--font-size-8);
+    font-size: var(--font-size-9);
     letter-spacing: var(--letter-spacing-compact);
   }
   .small-icon {
@@ -148,20 +148,20 @@
     height: 27px;
   }
   .stat-number {
-    font-size: var(--font-size-26);
+    font-size: var(--font-size-24);
   }
   .stat-number span {
-    font-size: var(--font-size-10);
+    font-size: var(--font-size-12);
   }
   .stat-footer {
-    font-size: var(--font-size-10);
-    line-height: var(--line-height-1-4);
+    font-size: var(--font-size-footnote);
+    line-height: var(--line-height-1-5);
   }
   .network-card {
     padding: 0 17px;
   }
   .section-heading h2 {
-    font-size: var(--font-size-19);
+    font-size: var(--font-size-16);
   }
   .section-tag {
     display: none;
@@ -207,6 +207,6 @@
     flex-direction: column;
   }
   .map-caption {
-    font-size: var(--font-size-9);
+    font-size: var(--font-size-footnote);
   }
 }
