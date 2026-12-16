@@ -10,7 +10,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
-tests/
+tests/*
+!tests/themeContrast.test.ts
 *.local
 
 # Editor directories and files

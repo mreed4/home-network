@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const styles = ['colors', 'layout', 'overview-map', 'speed', 'events-people', 'devices', 'footer', 'dark']
-  .map((file) => readFileSync(new URL(`./src/styles/${file}.css`, import.meta.url), 'utf8'))
+  .map((file) => readFileSync(new URL(`../src/styles/${file}.css`, import.meta.url), 'utf8'))
   .join('\n')
   .replace(/\/\*[\s\S]*?\*\//g, '')
 
