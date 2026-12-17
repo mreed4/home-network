@@ -447,30 +447,45 @@ h1 {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
-.scan-notice {
+.floating-notices {
   position: fixed;
   z-index: 30;
   top: 12px;
   left: 50%;
   transform: translateX(-50%);
   width: min(640px, calc(100% - 24px));
+}
+.floating-notice-deck {
+  position: relative;
+  isolation: isolate;
+}
+.scan-notice-card,
+.scan-notice {
+  color: var(--color-white);
+  background: var(--color-blue-024);
+  border: 1px solid var(--color-blue-056);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px var(--color-alpha-slate-12);
+}
+.scan-notice-card {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.scan-notice {
+  overflow-y: auto;
   display: flex;
   align-items: center;
   gap: 10px;
-  color: var(--color-muted-text-light);
-  background: var(--color-hover-light);
-  border: 1px solid var(--color-control-border-light);
-  border-radius: 10px;
   padding: 12px 15px;
   font-size: var(--font-size-12);
-  box-shadow: 0 8px 28px var(--color-alpha-slate-12);
 }
 .scan-notice svg {
   flex-shrink: 0;
-  color: var(--color-blue-060);
+  color: var(--color-white);
 }
 .scan-notice strong {
-  color: var(--color-strong-text-light);
+  color: var(--color-white);
 }
 .dismiss-scan-notice {
   display: grid;

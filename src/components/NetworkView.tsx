@@ -25,6 +25,7 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
   const [navigation, setNavigation] = useState<DashboardNavigation>(() => ({ tab: readDashboardTab(), direction: 'forward' }))
   const { tab: activeTab, direction } = navigation
   const [overviewView, setOverviewView] = useState<'map' | 'speed'>('map')
+  const [testNotices, setTestNotices] = useState<{ nextId: number; ids: number[] }>({ nextId: 1, ids: [] })
   const tabsRef = useSlidingIndicator(activeTab)
   const overviewSelectorRef = useSlidingIndicator(overviewView)
   const { storageError, canRetryAssignments, retryAssignments, categoryError, canRetryCategories, retryCategories, nameError, canRetryNames, retryNames, selectedNetwork, discovery, eventLog } = useNetworkContext()
@@ -66,6 +67,9 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
         <ResponsiveControls>
           <RouterVisibilityToggle />
           {navigationActions}
+          <button type="button" className="router-toggle" onClick={() => setTestNotices(({ nextId, ids }) => ({ nextId: nextId + 1, ids: [...ids, nextId] }))}>
+            Add test notice
+          </button>
         </ResponsiveControls>
       </div>
       <NetworkIntro
@@ -73,7 +77,10 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
         internetStatus={internetStatus}
         demoInternetConnected={demoInternet.connected}
         showScanControls={activeTab === 'overview' || activeTab === 'devices'}
-        speedTest={activeTab === 'speed' || activeTab === 'overview' ? speedHistory : undefined}
+        speedTest={speedHistory}
+        showSpeedAction={activeTab === 'speed'}
+        testNotices={testNotices.ids}
+        dismissTestNotice={(id) => setTestNotices((current) => ({ ...current, ids: current.ids.filter((noticeId) => noticeId !== id) }))}
         internetError={internetStatus.networkConnected ? internetStatus.error : null}
         peopleAction={<div className="intro-people-action" hidden={activeTab !== 'people'}><AddPersonForm state={addPersonForm} className="intro-person-form" /></div>}
       />

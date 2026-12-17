@@ -51,7 +51,9 @@ Restart the service after updating backend code.
 - **Events:** Review scans, device status changes, and connectivity events.
 
 Use the network chooser in the footer to switch networks. The controls near the
-heading show the router or switch themes. On smaller screens those controls move into a menu, and a page dropdown
+heading show the router or switch themes. **Add test notice** temporarily adds a
+notice to the floating stack; dismiss each notice with its close button or Escape
+(briefly pause between presses). On smaller screens those controls move into a menu, and a page dropdown
 replaces the tabs. Preferences and unfinished forms remain available when
 switching pages. Pages also support direct links and browser navigation.
 
@@ -82,7 +84,8 @@ change or be reused; a device that changes IP needs another scan.
 The scanner uses the current default IPv4 route, probes up to 254 addresses,
 and reads the local neighbor table. It needs `ping` and `arp` on Windows or
 macOS, or `ping` and `ip` (iproute2) on Linux. Local DNS may provide device
-names; mDNS and NetBIOS are not queried. Network names come from the operating
+names; device and network name warnings appear in dismissible floating notices. mDNS and
+NetBIOS are not queried. Network names come from the operating
 system; Linux requires `nmcli`, and macOS Wi-Fi names may require permission.
 
 Saved networks are identified by interface and IPv4 range, so two networks with

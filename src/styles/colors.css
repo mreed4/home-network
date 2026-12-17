@@ -12,6 +12,7 @@
   --color-muted-text-light: #52677e;
 
   /* Dark theme surfaces, borders, and text */
+  --color-notice-surface: #060e17;
   --color-canvas-dark: #0b1524;
   --color-surface-dark: #111f33;
   --color-control-surface-dark: #14273e;

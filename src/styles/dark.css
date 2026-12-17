@@ -119,16 +119,10 @@
 .theme-dark .section-heading p {
   color: var(--color-muted-text-dark);
 }
+.theme-dark .scan-notice-card,
 .theme-dark .scan-notice {
-  background: var(--color-control-surface-dark);
-  border-color: var(--color-blue-026);
-  color: var(--color-control-text-dark);
-}
-.theme-dark .scan-notice svg {
-  color: var(--color-focus-dark);
-}
-.theme-dark .scan-notice strong {
-  color: var(--color-strong-text-dark);
+  background: var(--color-notice-surface);
+  box-shadow: none;
 }
 .theme-dark .discovery-status {
   color: var(--color-muted-text-dark);

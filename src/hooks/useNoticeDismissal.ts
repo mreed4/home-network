@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-type NoticeKind = 'scan' | 'internet' | 'device-status'
+type NoticeKind = 'scan' | 'internet' | 'device-status' | 'name-lookup' | 'network-name'
 
 function readDismissal(kind: NoticeKind): { key: string | null; error: string | null } {
   try {

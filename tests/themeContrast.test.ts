@@ -117,6 +117,11 @@ const pairs: [string, string][] = [
 ]
 
 describe('theme text contrast', () => {
+  it('uses a notice surface darker than the dark page background', () => {
+    expect(luminance(channels(declaration('.theme-dark .scan-notice', 'background'))))
+      .toBeLessThan(luminance(channels(declaration('.theme-dark', 'background'))))
+  })
+
   for (const theme of ['light', 'dark'] as const) {
     for (const [foreground, background] of pairs) {
       it(`${theme}: ${foreground} on ${background} meets 4.5:1`, () => {
