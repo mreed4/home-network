@@ -2,19 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Check, ChevronUp, Network, Router } from 'lucide-react'
 import { useNetworkContext } from '../contexts/NetworkContext'
 
-const networks = [
-  { id: 'dummy', name: 'Dummy network', description: 'Explore sample devices', icon: Network },
-  { id: 'actual', name: 'Actual network', description: 'Scan your current network', icon: Router },
-] as const
-
 function NetworkSelector() {
-  const { selectedNetwork, setSelectedNetwork, discovery } = useNetworkContext()
+  const { selectedNetwork, setSelectedNetwork, discovery, knownNetworks, currentNetwork, viewedNetwork, selectKnownNetwork } = useNetworkContext()
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
-  const currentNetwork = selectedNetwork === 'dummy' ? networks[0] : networks[1]
-  const actualName = discovery.snapshot?.networkName ?? 'Actual network'
-  const currentName = selectedNetwork === 'dummy' ? currentNetwork.name : actualName
+  const actualName = viewedNetwork?.name ?? discovery.snapshot?.networkName ?? 'Actual network'
+  const currentName = selectedNetwork === 'dummy' ? 'Dummy network' : actualName
 
   useEffect(() => {
     if (!isOpen) return
@@ -56,23 +50,39 @@ function NetworkSelector() {
       {isOpen && (
         <div className="network-options" id="network-options" role="group" aria-label="Choose a network">
           <div className="network-options-heading">YOUR NETWORKS</div>
-          {networks.map(({ id, name, description, icon: Icon }) => (
-            <button
-              type="button"
-              className={`network-option${selectedNetwork === id ? ' selected' : ''}`}
-              key={id}
-              aria-pressed={selectedNetwork === id}
-              onClick={() => {
-                setSelectedNetwork(id)
+          <button type="button" className={`network-option${selectedNetwork === 'dummy' ? ' selected' : ''}`}
+            aria-pressed={selectedNetwork === 'dummy'} onClick={() => {
+              setSelectedNetwork('dummy')
+              setIsOpen(false)
+              buttonRef.current?.focus()
+            }}>
+            <span className="network-option-icon"><Network size={17} aria-hidden="true" /></span>
+            <span className="network-option-text"><strong>Dummy network</strong><small>Explore sample devices</small></span>
+            {selectedNetwork === 'dummy' && <Check size={16} aria-hidden="true" />}
+          </button>
+          {knownNetworks.length === 0 && <button type="button" className={`network-option${selectedNetwork === 'actual' ? ' selected' : ''}`}
+            aria-pressed={selectedNetwork === 'actual'} onClick={() => {
+              setSelectedNetwork('actual')
+              setIsOpen(false)
+              buttonRef.current?.focus()
+            }}>
+            <span className="network-option-icon"><Router size={17} aria-hidden="true" /></span>
+            <span className="network-option-text"><strong>{actualName}</strong><small>Scan your current network</small></span>
+            {selectedNetwork === 'actual' && <Check size={16} aria-hidden="true" />}
+          </button>}
+          {knownNetworks.map((network) => {
+            const selected = selectedNetwork === 'actual' && viewedNetwork?.id === network.id
+            return <button type="button" className={`network-option${selected ? ' selected' : ''}`}
+              key={network.id} aria-pressed={selected} onClick={() => {
+                selectKnownNetwork(network.id)
                 setIsOpen(false)
                 buttonRef.current?.focus()
-              }}
-            >
-              <span className="network-option-icon"><Icon size={17} aria-hidden="true" /></span>
-              <span className="network-option-text"><strong>{id === 'actual' ? actualName : name}</strong><small>{description}</small></span>
-              {selectedNetwork === id && <Check size={16} aria-hidden="true" />}
+              }}>
+              <span className="network-option-icon"><Router size={17} aria-hidden="true" /></span>
+              <span className="network-option-text"><strong>{network.name ?? 'Unnamed network'}</strong><small>{network.id === currentNetwork?.id ? 'Current connection' : 'Saved network'} - {network.routeKey}</small></span>
+              {selected && <Check size={16} aria-hidden="true" />}
             </button>
-          ))}
+          })}
         </div>
       )}
     </div>

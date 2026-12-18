@@ -7,8 +7,9 @@ import type useDemoInternet from '../hooks/useDemoInternet'
 import NetworkItem from './NetworkItem'
 
 function NetworkMap({ internetStatus, demoInternet, idPrefix = '' }: { internetStatus: ReturnType<typeof useInternetStatus>; demoInternet: ReturnType<typeof useDemoInternet>; idPrefix?: string }) {
-  const { devices, discovery, selectedNetwork } = useNetworkContext()
+  const { devices, discovery, selectedNetwork, viewedNetwork, isViewingCurrent } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
+  const isHistorical = !isDummy && !!viewedNetwork && !isViewingCurrent
   const [showDevices, setShowDevices] = useState(false)
   const networkConnected = isDummy ? demoInternet.connected : internetStatus.networkConnected
   const internetState = isDummy ? networkConnected ? 'sample' : 'unreachable' : !networkConnected ? 'unreachable' : internetStatus.state
@@ -42,7 +43,7 @@ function NetworkMap({ internetStatus, demoInternet, idPrefix = '' }: { internetS
         </div>
       </div>
       <div className="network-card">
-        <div id={`${idPrefix}network-map`} className="network-map" data-flow={networkConnected && internetState !== 'unreachable' ? 'active' : 'stopped'}>
+        <div id={`${idPrefix}network-map`} className="network-map" data-flow={!isHistorical && networkConnected && internetState !== 'unreachable' ? 'active' : 'stopped'}>
           <NetworkItem
             className={`internet-node internet-${internetState}`}
             iconClassName="internet-icon"
@@ -58,7 +59,7 @@ function NetworkMap({ internetStatus, demoInternet, idPrefix = '' }: { internetS
             className="router-node"
             iconClassName="router-icon"
             icon={<Router size={25} />}
-            label={isDummy ? 'Sample network' : discovery.snapshot?.networkName ?? 'Network scan'}
+            label={isDummy ? 'Sample network' : viewedNetwork?.name ?? discovery.snapshot?.networkName ?? 'Network scan'}
             description={isDummy ? 'Example devices' : !networkConnected ? 'No network connection' : discovery.snapshot ? 'Saved devices' : 'No scan yet'}
           />
           {groups.length > 0 && (

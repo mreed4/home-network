@@ -50,7 +50,11 @@ Restart the service after updating backend code.
   add-person form sits beside the People heading.
 - **Events:** Review scans, device status changes, and connectivity events.
 
-Use the network chooser in the footer to switch networks. The controls near the
+The app checks the current network on startup, when the browser reconnects, and
+about once a minute. Detected networks appear in the footer chooser; selecting a
+saved network shows its last scan. The app follows a newly detected connection.
+Device scans are still manual, and saved networks are not checked until connected.
+The controls near the
 heading show the router or switch themes. **Add test notice** temporarily adds a
 notice to the floating stack; dismiss each notice with its close button or Escape
 (briefly pause between presses). On smaller screens those controls move into a menu, and a page dropdown
@@ -88,9 +92,10 @@ names; device and network name warnings appear in dismissible floating notices. 
 NetBIOS are not queried. Network names come from the operating
 system; Linux requires `nmcli`, and macOS Wi-Fi names may require permission.
 
-Saved networks are identified by interface and IPv4 range, so two networks with
-the same interface and range may be indistinguishable. A saved scan may be stale
-or from a different network. The device at `192.168.12.1` is labeled Router as
+Networks are identified by interface, IPv4 range, and the name reported by the
+operating system. Networks with the same name and range may be indistinguishable;
+if the name is unavailable, identification is less reliable and device checks
+are paused. A saved scan may be stale. The device at `192.168.12.1` is labeled Router as
 an address-based hint, not a confirmed gateway.
 
 ## Internet and speed checks
@@ -109,11 +114,12 @@ device details or credentials are sent. Tests are estimates, not continuous
 traffic measurements or full-capacity tests. Latency is TCP connection setup
 time, not ICMP ping.
 
-Automatic tests run about once an hour while Actual is open. Manual and
-automatic attempts share a 15-minute manual cooldown; running tests at every
-opportunity can use about 240 MB/day plus overhead. The latest 100 completed
-results are kept; failed tests do not become zero-speed samples. History can
-span different connections.
+Automatic tests run about once an hour per connected network while Actual is open.
+Manual and automatic attempts share a 15-minute per-network cooldown; frequent
+tests and network changes can use more data. The latest 100 completed results
+are kept per network; failed tests do not become zero-speed samples. Older,
+unassigned speed history remains in browser storage. To restore it, select the
+network it belongs to and choose **Import earlier speed history** on Speed.
 
 Choose a provider in the speed footnote; your selection is saved in this browser.
 Available providers include MINTernet, Xfinity, Spectrum, and AT&T. Comparisons

@@ -20,6 +20,7 @@ export const speedIntervalMs = 60 * 60 * 1000
 export const speedManualCooldownMs = 15 * 60 * 1000
 export const speedHistoryLimit = 100
 const storageKey = 'homefield-speed-history'
+const legacyAssignmentKey = 'homefield-legacy-speed-history-assignment'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -69,8 +70,8 @@ export function emptySpeedHistory(): SpeedHistory {
   return { samples: [], nextCheckAt: 0, nextManualCheckAt: 0, pending: false, lastError: null }
 }
 
-export function loadSpeedHistory(): SpeedHistory {
-  const saved = localStorage.getItem(storageKey)
+export function loadSpeedHistory(networkKey?: string): SpeedHistory {
+  const saved = localStorage.getItem(networkKey === undefined ? storageKey : `${storageKey}:${networkKey}`)
   if (saved === null) return emptySpeedHistory()
   const value: unknown = JSON.parse(saved)
   if (!isRecord(value)) throw new Error('Saved speed history has an invalid format.')
@@ -88,8 +89,20 @@ export function loadSpeedHistory(): SpeedHistory {
   return { samples: value.samples, ...schedule, pending: value.pending, lastError: value.lastError }
 }
 
-export function saveSpeedHistory(history: SpeedHistory) {
-  localStorage.setItem(storageKey, JSON.stringify(history))
+export function saveSpeedHistory(history: SpeedHistory, networkKey?: string) {
+  localStorage.setItem(networkKey === undefined ? storageKey : `${storageKey}:${networkKey}`, JSON.stringify(history))
+}
+
+export function loadUnassignedSpeedHistory(): SpeedHistory | null {
+  if (localStorage.getItem(storageKey) === null || localStorage.getItem(legacyAssignmentKey) !== null) return null
+  const history = loadSpeedHistory()
+  return history.samples.length > 0 ? history : null
+}
+
+export function assignLegacySpeedHistory(networkKey: string): void {
+  const assigned = localStorage.getItem(legacyAssignmentKey)
+  if (assigned !== null && assigned !== networkKey) throw new Error('Earlier speed history was already assigned to another network.')
+  localStorage.setItem(legacyAssignmentKey, networkKey)
 }
 
 export function addSpeedSample(samples: SpeedSample[], sample: SpeedSample): SpeedSample[] {

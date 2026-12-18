@@ -19,8 +19,9 @@ function FloatingNotice({ internetMessage, speedError, dismissSpeedError, testNo
   testNotices?: number[]
   dismissTestNotice?: (id: number) => void
 }) {
-  const { discovery, selectedNetwork } = useNetworkContext()
+  const { discovery, selectedNetwork, viewedNetwork, isViewingCurrent } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
+  const isHistorical = !isDummy && !!viewedNetwork && !isViewingCurrent
   const snapshot = discovery.snapshot
   const scanKey = JSON.stringify(isDummy ? ['dummy', null, null] : ['actual', snapshot?.networkKey ?? null, snapshot?.scannedAt ?? null])
   const scanNotice = useNoticeDismissal(scanKey)
@@ -39,7 +40,9 @@ function FloatingNotice({ internetMessage, speedError, dismissSpeedError, testNo
       visible: !scanNotice.dismissed && (isDummy || !discovery.loading),
       content: isDummy
         ? <><strong>You’re exploring a demo.</strong> Devices and network details are examples, not live data.</>
-        : <><strong>{snapshot ? 'Showing saved devices.' : 'No scan yet.'}</strong> Results may be incomplete, out of date, or from a different network; scan to check the current network.</>,
+        : isHistorical
+          ? <><strong>{snapshot ? 'Showing saved devices.' : 'No scan yet.'}</strong> Connect to this network to scan for devices.</>
+          : <><strong>{snapshot ? 'Showing saved devices.' : 'No scan yet.'}</strong> Results may be incomplete, out of date, or from a different network; scan to check the current network.</>,
       dismissLabel: 'Dismiss scan notice', dismiss: scanNotice.dismiss,
     },
     {
@@ -54,18 +57,18 @@ function FloatingNotice({ internetMessage, speedError, dismissSpeedError, testNo
     },
     {
       id: JSON.stringify(['device-status', discovery.monitorError]),
-      visible: !isDummy && !!discovery.monitorError && !deviceStatusNotice.dismissed, role: 'alert',
+      visible: !isDummy && !isHistorical && !!discovery.monitorError && !deviceStatusNotice.dismissed, role: 'alert',
       content: discovery.monitorError, dismissLabel: 'Dismiss device status check error', dismiss: deviceStatusNotice.dismiss,
     },
     {
       id: JSON.stringify(['internet', internetMessage]),
-      visible: !isDummy && !!internetMessage && !internetNotice.dismissed, role: 'alert',
+      visible: !isDummy && !isHistorical && !!internetMessage && !internetNotice.dismissed, role: 'alert',
       content: <><strong>Internet check:</strong> {internetMessage}</>,
       dismissLabel: 'Dismiss internet check error', dismiss: internetNotice.dismiss,
     },
     {
       id: JSON.stringify(['speed', speedError]),
-      visible: !isDummy && !!speedError, role: 'alert',
+      visible: !isDummy && !isHistorical && !!speedError, role: 'alert',
       content: <><strong>Speed test failed:</strong> {speedError} Previous measurements are unchanged. Automatic retry is scheduled.</>,
       dismissLabel: 'Dismiss speed test error', dismiss: dismissSpeedError,
     },

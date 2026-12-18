@@ -2,7 +2,7 @@ import { SpeedTestError } from './speed.mjs'
 
 const allowedOrigins = new Set(['http://localhost:5173', 'http://127.0.0.1:5173'])
 
-export function createDiscoveryHandler(discoverDevices, checkInternet, checkSpeed, checkKnownDevices) {
+export function createDiscoveryHandler(discoverDevices, checkInternet, checkSpeed, checkKnownDevices, identifyCurrentNetwork) {
   let scanning = false
   let checkingDevices = false
   let internetCheck = null
@@ -14,6 +14,7 @@ export function createDiscoveryHandler(discoverDevices, checkInternet, checkSpee
       '/api/internet': 'x-homefield-internet',
       '/api/speed': 'x-homefield-speed',
       '/api/device-status': 'x-homefield-device-status',
+      '/api/current-network': 'x-homefield-current-network',
     }
     const header = headers[request.url]
     if (request.method !== 'POST' || !header) {
@@ -22,6 +23,16 @@ export function createDiscoveryHandler(discoverDevices, checkInternet, checkSpee
     }
     if (!allowedOrigins.has(request.headers.origin) || request.headers[header] !== '1') {
       response.writeHead(403).end(JSON.stringify({ error: 'This request is not allowed.' }))
+      return
+    }
+    if (request.url === '/api/current-network') {
+      try {
+        const { networkKey, networkName, networkNameWarning } = await identifyCurrentNetwork()
+        response.end(JSON.stringify({ networkKey, networkName, networkNameWarning }))
+      } catch (error) {
+        console.error('Current network detection failed:', error)
+        response.writeHead(500).end(JSON.stringify({ error: error instanceof Error ? error.message : 'Current network detection failed.' }))
+      }
       return
     }
     if (request.url === '/api/device-status') {
@@ -34,6 +45,8 @@ export function createDiscoveryHandler(discoverDevices, checkInternet, checkSpee
         }
         payload = JSON.parse(body)
         if (!payload || typeof payload.networkKey !== 'string' || payload.networkKey.length === 0 || payload.networkKey.length > 512 ||
+          !(payload.networkName === undefined || payload.networkName === null || (typeof payload.networkName === 'string' && payload.networkName.trim().length > 0 &&
+            payload.networkName.length <= 128 && !/[\x00-\x1f\x7f]/.test(payload.networkName))) ||
           !Array.isArray(payload.devices) || payload.devices.length > 1024 ||
           payload.devices.some((device) => !device || typeof device.ip !== 'string' ||
             !/^(?:\d{1,3}\.){3}\d{1,3}$/.test(device.ip) ||
@@ -50,7 +63,10 @@ export function createDiscoveryHandler(discoverDevices, checkInternet, checkSpee
       }
       checkingDevices = true
       try {
-        response.end(JSON.stringify(await checkKnownDevices(payload.networkKey, payload.devices)))
+        const result = payload.networkName === undefined
+          ? await checkKnownDevices(payload.networkKey, payload.devices)
+          : await checkKnownDevices(payload.networkKey, payload.devices, { expectedNetworkName: payload.networkName })
+        response.end(JSON.stringify(result))
       } catch (error) {
         console.error('Device status check failed:', error)
         response.writeHead(500).end(JSON.stringify({ error: error instanceof Error ? error.message : 'Device status check failed.' }))
@@ -65,8 +81,24 @@ export function createDiscoveryHandler(discoverDevices, checkInternet, checkSpee
         response.writeHead(400).end(JSON.stringify({ error: 'Invalid speed test mode.' }))
         return
       }
+      let expectedNetwork
+      const networkHeader = request.headers['x-homefield-network']
+      if (networkHeader !== undefined) {
+        try {
+          expectedNetwork = JSON.parse(decodeURIComponent(networkHeader))
+          if (!Array.isArray(expectedNetwork) || expectedNetwork.length !== 2 ||
+            typeof expectedNetwork[0] !== 'string' || expectedNetwork[0].length === 0 || expectedNetwork[0].length > 512 ||
+            !(expectedNetwork[1] === null || typeof expectedNetwork[1] === 'string' && expectedNetwork[1].trim().length > 0 &&
+              expectedNetwork[1].length <= 128 && !/[\x00-\x1f\x7f]/.test(expectedNetwork[1]))) {
+            throw new Error('Invalid speed test network.')
+          }
+        } catch {
+          response.writeHead(400).end(JSON.stringify({ error: 'Invalid speed test network.' }))
+          return
+        }
+      }
       try {
-        response.end(JSON.stringify(await checkSpeed({ manual: mode === 'manual' })))
+        response.end(JSON.stringify(await checkSpeed({ manual: mode === 'manual', ...(expectedNetwork ? { expectedNetwork } : {}) })))
       } catch (error) {
         const scheduledError = error instanceof SpeedTestError
         if (!scheduledError || error.status !== 429) console.error('Internet speed test failed:', error)

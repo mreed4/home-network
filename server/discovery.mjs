@@ -21,7 +21,7 @@ function ipv4Address(value) {
   return [24, 16, 8, 0].map((shift) => (value >>> shift) & 255).join('.')
 }
 
-export function hostsForInterface(address, cidr) {
+function rangeForInterface(address, cidr) {
   const match = /^(\d{1,2})$/.exec(cidr)
   const prefix = match ? Number(match[1]) : -1
   if (prefix < 0 || prefix > 32) throw new Error('The current network has an invalid IPv4 prefix.')
@@ -32,7 +32,11 @@ export function hostsForInterface(address, cidr) {
   const broadcast = (network | (~mask >>> 0)) >>> 0
   const first = prefix >= 31 ? network : network + 1
   const last = prefix >= 31 ? broadcast : broadcast - 1
-  const count = last - first + 1
+  return { first, last, count: last - first + 1 }
+}
+
+export function hostsForInterface(address, cidr) {
+  const { first, count } = rangeForInterface(address, cidr)
   if (count > maxHosts) {
     throw new Error(`The current network has ${count} addresses; scans are limited to ${maxHosts}.`)
   }
@@ -65,6 +69,26 @@ export async function currentInterface() {
     }
   }
   throw new Error('Could not determine the current IPv4 network interface.')
+}
+
+export async function identifyCurrentNetwork({
+  getInterface = currentInterface,
+  getNetworkName = readNetworkName,
+  system = platform(),
+} = {}) {
+  if (!['win32', 'darwin', 'linux'].includes(system)) throw new Error('This operating system is not supported.')
+  const current = await getInterface()
+  const { first } = rangeForInterface(current.address, current.prefix)
+  let networkName = null
+  let networkNameWarning = null
+  try {
+    networkName = await getNetworkName(system, current)
+  } catch (error) {
+    const detail = error?.killed ? 'The operating system lookup timed out.' : error instanceof Error ? error.message : String(error)
+    networkNameWarning = `Could not detect the network name: ${detail}`.replace(/[\x00-\x1f\x7f]+/g, ' ').slice(0, 2000)
+    console.warn(networkNameWarning)
+  }
+  return { current, networkKey: `${current.name}|${ipv4Address(first)}/${current.prefix}`, networkName, networkNameWarning }
 }
 
 function normalizeMac(value) {
@@ -124,6 +148,8 @@ async function ping(address, system) {
 
 export async function checkKnownDevices(networkKey, devices, {
   getInterface = currentInterface,
+  getNetworkName = readNetworkName,
+  expectedNetworkName,
   probe = ping,
   getNeighbors = readNeighbors,
   system = platform(),
@@ -134,6 +160,12 @@ export async function checkKnownDevices(networkKey, devices, {
   const hosts = hostsForInterface(current.address, current.prefix)
   const currentKey = `${current.name}|${hosts[0]}/${current.prefix}`
   if (networkKey !== currentKey) return { networkKey: currentKey, checkedAt: now().toISOString(), devices: [] }
+  if (expectedNetworkName !== undefined) {
+    if (expectedNetworkName === null) throw new Error('The current network name is unavailable; device checks are paused.')
+    if (await getNetworkName(system, current) !== expectedNetworkName) {
+      throw new Error('The current network differs from the selected network.')
+    }
+  }
 
   const allowed = new Set(hosts)
   if (devices.some((device) => !allowed.has(device.ip))) throw new Error('A saved device is outside the current network.')
@@ -148,6 +180,12 @@ export async function checkKnownDevices(networkKey, devices, {
   }))
   const neighbors = await getNeighbors(system, hosts, current)
   if (current.mac) neighbors.set(current.address, current.mac)
+  if (expectedNetworkName !== undefined) {
+    const confirmed = await identifyCurrentNetwork({ getInterface, getNetworkName, system })
+    if (confirmed.networkKey !== currentKey || confirmed.networkName !== expectedNetworkName) {
+      throw new Error('The current network changed during the device check.')
+    }
+  }
   return {
     networkKey: currentKey,
     checkedAt: now().toISOString(),
@@ -182,18 +220,8 @@ export async function discoverDevices({
   system = platform(),
   now = () => new Date(),
 } = {}) {
-  if (!['win32', 'darwin', 'linux'].includes(system)) throw new Error('This operating system is not supported.')
-  const current = await getInterface()
+  const { current, networkKey, networkName, networkNameWarning } = await identifyCurrentNetwork({ getInterface, getNetworkName, system })
   const hosts = hostsForInterface(current.address, current.prefix)
-  let networkName = null
-  let networkNameWarning = null
-  try {
-    networkName = await getNetworkName(system, current)
-  } catch (error) {
-    const detail = error?.killed ? 'The operating system lookup timed out.' : error instanceof Error ? error.message : String(error)
-    networkNameWarning = `Could not detect the network name: ${detail}`.replace(/[\x00-\x1f\x7f]+/g, ' ').slice(0, 2000)
-    console.warn(networkNameWarning)
-  }
   const replies = new Set([current.address])
   let next = 0
   let probeError
@@ -242,8 +270,12 @@ export async function discoverDevices({
     if (lookupFailed) nameLookupWarning = 'Some device names could not be looked up. Check the local DNS server.'
   }
 
+  const confirmed = await identifyCurrentNetwork({ getInterface, getNetworkName, system })
+  if (confirmed.networkKey !== networkKey || confirmed.networkName !== networkName) {
+    throw new Error('The current network changed during the scan.')
+  }
   return {
-    networkKey: `${current.name}|${hosts[0]}/${current.prefix}`,
+    networkKey,
     networkName,
     networkNameWarning,
     scannedAt: now().toISOString(),

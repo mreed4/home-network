@@ -194,11 +194,35 @@ export function loadDiscovery(): Promise<DiscoverySnapshot | null> {
 }
 
 export async function loadDiscoveryForNetwork(networkKey: string): Promise<DiscoverySnapshot | null> {
-  const snapshot = await loadSnapshot(`network:${networkKey}`)
+  const saved = await loadSnapshot(`network:${networkKey}`)
+  const latest = saved ? null : await loadDiscovery()
+  const snapshot = saved ?? (latest?.networkKey === networkKey ? latest : null)
   if (snapshot && snapshot.networkKey !== networkKey) {
     throw new Error('Saved network data belongs to a different network.')
   }
   return snapshot
+}
+
+export async function loadDiscoveryNetworks(): Promise<DiscoverySnapshot[]> {
+  const database = await openDatabase()
+  try {
+    return await new Promise((resolve, reject) => {
+      const transaction = database.transaction('scans', 'readonly')
+      const request = transaction.objectStore('scans').getAll()
+      request.onsuccess = () => {
+        try {
+          const snapshots = request.result.map(parseSnapshot)
+          resolve([...new Map(snapshots.map((snapshot) => [snapshot.networkKey, snapshot])).values()])
+        } catch (error) {
+          reject(error)
+        }
+      }
+      request.onerror = () => reject(request.error ?? new Error('Could not read saved networks.'))
+      transaction.onabort = () => reject(transaction.error ?? new Error('Reading saved networks was aborted.'))
+    })
+  } finally {
+    database.close()
+  }
 }
 
 export async function saveDiscovery(snapshot: DiscoverySnapshot, previous: DiscoverySnapshot | null = null): Promise<void> {

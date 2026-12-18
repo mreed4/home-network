@@ -28,10 +28,14 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
   const [testNotices, setTestNotices] = useState<{ nextId: number; ids: number[] }>({ nextId: 1, ids: [] })
   const tabsRef = useSlidingIndicator(activeTab)
   const overviewSelectorRef = useSlidingIndicator(overviewView)
-  const { storageError, canRetryAssignments, retryAssignments, categoryError, canRetryCategories, retryCategories, nameError, canRetryNames, retryNames, selectedNetwork, discovery, eventLog } = useNetworkContext()
-  const speedHistory = useSpeedHistory(selectedNetwork === 'actual')
+  const { storageError, canRetryAssignments, retryAssignments, categoryError, canRetryCategories, retryCategories, nameError, canRetryNames, retryNames, selectedNetwork, discovery, eventLog, isViewingCurrent, viewedNetwork } = useNetworkContext()
+  const currentActual = selectedNetwork === 'actual' && isViewingCurrent
+  const speedHistory = useSpeedHistory(currentActual, viewedNetwork?.storageKey ?? null, viewedNetwork?.id)
   const internetProvider = useInternetProvider()
-  const internetStatus = useInternetStatus(selectedNetwork === 'actual', eventLog.addEvents)
+  const checkedInternet = useInternetStatus(currentActual, eventLog.addEvents)
+  const internetStatus = selectedNetwork === 'actual' && viewedNetwork && !isViewingCurrent
+    ? { ...checkedInternet, state: 'unknown' as const, error: null, networkConnected: true }
+    : checkedInternet
   const demoInternet = useDemoInternet()
   const addPersonForm = useAddPersonForm()
 
@@ -73,12 +77,12 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
         </ResponsiveControls>
       </div>
       <NetworkIntro
-        key={selectedNetwork}
+        key={`${selectedNetwork}:${viewedNetwork?.id ?? ''}`}
         internetStatus={internetStatus}
         demoInternetConnected={demoInternet.connected}
         showScanControls={activeTab === 'overview' || activeTab === 'devices'}
         speedTest={speedHistory}
-        showSpeedAction={activeTab === 'speed'}
+        showSpeedAction={activeTab === 'speed' && currentActual}
         testNotices={testNotices.ids}
         dismissTestNotice={(id) => setTestNotices((current) => ({ ...current, ids: current.ids.filter((noticeId) => noticeId !== id) }))}
         internetError={internetStatus.networkConnected ? internetStatus.error : null}
@@ -131,7 +135,7 @@ function NetworkView({ navigationActions }: { navigationActions?: ReactNode }) {
             <NetworkMap idPrefix="overview-" internetStatus={internetStatus} demoInternet={demoInternet} />
           </div>
           <div id="overview-speed-view" hidden={overviewView !== 'speed'}>
-            <SpeedSection idPrefix="overview-" history={speedHistory} internetProvider={internetProvider} showManualTest />
+            <SpeedSection idPrefix="overview-" history={speedHistory} internetProvider={internetProvider} showManualTest={currentActual} />
           </div>
         </div>
         <DevicesSection idPrefix="overview-list-" key={`overview-${JSON.stringify([selectedNetwork, selectedNetwork === 'actual' ? discovery.snapshot?.networkKey : null])}`} />

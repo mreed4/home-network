@@ -16,8 +16,9 @@ const metrics = [
 ] as const
 
 function SpeedSection({ history, internetProvider, idPrefix = '', showManualTest = false }: { history: ReturnType<typeof useSpeedHistory>; internetProvider: ReturnType<typeof useInternetProvider>; idPrefix?: string; showManualTest?: boolean }) {
-  const { selectedNetwork } = useNetworkContext()
+  const { selectedNetwork, viewedNetwork, isViewingCurrent } = useNetworkContext()
   const isDummy = selectedNetwork === 'dummy'
+  const isHistorical = !isDummy && !!viewedNetwork && !isViewingCurrent
   const [metric, setMetric] = useState<SpeedMetric>('downloadMbps')
   const metricSelectorRef = useSlidingIndicator(metric, !isDummy)
   const latest = history.samples.at(-1)
@@ -31,12 +32,17 @@ function SpeedSection({ history, internetProvider, idPrefix = '', showManualTest
         <div>
           <div className="eyebrow">CONNECTION PERFORMANCE</div>
           <h2 id={`${idPrefix}speed-title`}>Internet speed</h2>
-          <p>Lightweight download, upload and latency estimates, automatically checked every hour.</p>
+          <p>{isHistorical ? 'Saved speed estimates. Connect to this network to run tests.' : 'Lightweight download, upload and latency estimates, automatically checked every hour.'}</p>
         </div>
         {!isDummy && showManualTest && <SpeedTestAction speedTest={history} idPrefix={idPrefix} />}
       </div>
       {isDummy ? <p className="empty-state">Speed tests run only on the Actual network. No tests or actual speed history are shown in Dummy mode.</p> : <>
         {history.storageError && <p className="storage-notice" role="alert">{history.storageError}</p>}
+        {history.legacyImportError && <p className="storage-notice" role="alert">{history.legacyImportError}</p>}
+        {history.canImportLegacy && <div className="storage-notice">
+          Earlier speed history is unassigned. If it belongs to {viewedNetwork?.name ?? 'this network'}, import it here.{' '}
+          <button type="button" onClick={history.importLegacyHistory}>Import earlier speed history</button>
+        </div>}
         {internetProvider.error && <p className="storage-notice" role="alert">{internetProvider.error}</p>}
         <div className="speed-metrics">
           {(['downloadMbps', 'uploadMbps', 'latencyMs'] as const).map((key) => {
@@ -90,7 +96,7 @@ function SpeedSection({ history, internetProvider, idPrefix = '', showManualTest
         <p className="speed-note" role="status">
           {history.testing ? 'Measuring download, upload and latency...'
             : latest ? `Latest test: ${new Date(latest.measuredAt).toLocaleString()}.` : 'Waiting for the first automatic test.'}
-          {!history.testing && history.nextCheckAt > 0 && ` Next test: ${new Date(history.nextCheckAt).toLocaleString()}.`}
+          {!isHistorical && !history.testing && history.nextCheckAt > 0 && ` Next test: ${new Date(history.nextCheckAt).toLocaleString()}.`}
         </p>
         <details className="speed-note">
           <summary>Test details and {provider.name} sources</summary>
@@ -108,7 +114,7 @@ function SpeedSection({ history, internetProvider, idPrefix = '', showManualTest
             {' '}It uses the same transfer without extra test traffic and can reflect a VPN or proxy.
             {' '}Older tests without latency are omitted from its chart and average.
             {' '}Cloudflare sees your public IP, but receives only synthetic test data.
-            {' '}Measurements reflect this computer's current route and may span different networks or a VPN, not necessarily the last scanned network.
+            {' '}Measurements are saved per detected network and reflect this computer's route; a VPN can affect results.
             {' '}Tests continue on other dashboard tabs, stop starting when the app is closed, and do not run in Dummy mode.
           </p>
         </details>

@@ -16,12 +16,20 @@ import type { NetworkSelection } from '../hooks/useNetworkSelection'
 import usePeople from '../hooks/usePeople'
 import useRouterVisibility from '../hooks/useRouterVisibility'
 import useEventLog from '../hooks/useEventLog'
+import useKnownNetworks from '../hooks/useKnownNetworks'
+import type { SavedNetwork } from '../data/networks'
 
 export type NetworkContextValue = {
   devices: readonly Device[]
   selectedNetwork: NetworkSelection
   setSelectedNetwork: (network: NetworkSelection) => void
   selectionError: string | null
+  knownNetworks: readonly SavedNetwork[]
+  currentNetwork: SavedNetwork | null
+  viewedNetwork: SavedNetwork | null
+  isViewingCurrent: boolean
+  networkDetectionError: string | null
+  selectKnownNetwork: (id: string) => void
   showRouter: boolean
   routerVisibilityError: string | null
   toggleRouter: () => void
@@ -60,7 +68,11 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
   const { showRouter, routerVisibilityError, toggleRouter } = useRouterVisibility()
   const { selectedNetwork, setSelectedNetwork, selectionError } = useNetworkSelection()
   const eventLog = useEventLog()
-  const discovery = useDiscovery(eventLog.addEvents, selectedNetwork === 'actual')
+  const known = useKnownNetworks(() => setSelectedNetwork('actual'))
+  const isViewingCurrent = !!known.current && known.current.id === known.selected?.id
+  const discovery = useDiscovery(eventLog.addEvents, selectedNetwork === 'actual' && isViewingCurrent, {
+    network: known.selected, isCurrent: isViewingCurrent,
+  })
   const actualPeople = usePeople()
   const samplePeople = usePeople('homefield-dummy-people', dummyPeople)
   const actualAssignments = useDeviceAssignments(discovery.snapshot?.networkKey ?? null)
@@ -98,6 +110,9 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
   return (
     <NetworkContext.Provider value={{
       devices, selectedNetwork, setSelectedNetwork, selectionError,
+      knownNetworks: known.networks, currentNetwork: known.current, viewedNetwork: known.selected,
+      isViewingCurrent, networkDetectionError: known.error,
+      selectKnownNetwork: (id) => { known.selectNetwork(id); setSelectedNetwork('actual') },
       showRouter, routerVisibilityError, toggleRouter,
       people, peopleError, canEditPeople, addPerson, assignments,
       canAssign: (isDummy ? sampleAssignments.ready : actualAssignments.canAssign) && canEditPeople,

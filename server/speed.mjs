@@ -78,32 +78,46 @@ export async function measureSpeed(execute = runCurl) {
   }
 }
 
-export function createSpeedChecker(measure = measureSpeed, now = Date.now) {
+export function createSpeedChecker(measure = measureSpeed, now = Date.now, identifyNetwork) {
   let pending = null
-  let cached = null
-  let previousError = null
-  let nextCheckAt = 0
-  let nextManualCheckAt = 0
-  return async ({ manual = false } = {}) => {
-    if (pending) return pending
+  const states = new Map()
+  return async ({ manual = false, expectedNetwork } = {}) => {
+    const identity = identifyNetwork ? await identifyNetwork() : null
+    const key = identity ? JSON.stringify([identity.networkKey, identity.networkName]) : 'default'
     const startedAt = now()
-    if (manual && startedAt < nextManualCheckAt) {
-      throw new SpeedTestError('Speed tests are limited to once every 15 minutes. Please wait for the cooldown to finish.', 429, nextCheckAt, nextManualCheckAt)
+    if (expectedNetwork && (!identity || key !== JSON.stringify(expectedNetwork))) {
+      throw new SpeedTestError('The current network changed before the speed test.', 409, startedAt + 60000, startedAt + 60000)
     }
-    if (!manual && startedAt < nextCheckAt) {
-      if (previousError) throw previousError
-      return cached
+    if (pending) {
+      if (pending.key === key) return pending.promise
+      throw new SpeedTestError('A speed test on another network is still finishing. Please retry.', 409, startedAt + 60000, startedAt + 60000)
     }
-    nextCheckAt = startedAt + intervalMs
-    nextManualCheckAt = startedAt + manualCooldownMs
-    previousError = null
-    pending = Promise.resolve().then(measure).then((sample) => {
-      cached = { sample, nextCheckAt, nextManualCheckAt }
-      return cached
+    const state = states.get(key) ?? { cached: null, previousError: null, nextCheckAt: 0, nextManualCheckAt: 0 }
+    states.set(key, state)
+    if (manual && startedAt < state.nextManualCheckAt) {
+      throw new SpeedTestError('Speed tests are limited to once every 15 minutes. Please wait for the cooldown to finish.', 429, state.nextCheckAt, state.nextManualCheckAt)
+    }
+    if (!manual && startedAt < state.nextCheckAt) {
+      if (state.previousError) throw state.previousError
+      return state.cached
+    }
+    state.nextCheckAt = startedAt + intervalMs
+    state.nextManualCheckAt = startedAt + manualCooldownMs
+    state.previousError = null
+    const promise = Promise.resolve().then(measure).then(async (sample) => {
+      if (identifyNetwork) {
+        const confirmed = await identifyNetwork()
+        if (JSON.stringify([confirmed.networkKey, confirmed.networkName]) !== key) {
+          throw new Error('The current network changed during the speed test.')
+        }
+      }
+      state.cached = { sample, nextCheckAt: state.nextCheckAt, nextManualCheckAt: state.nextManualCheckAt }
+      return state.cached
     }).catch((error) => {
-      previousError = new SpeedTestError(error instanceof Error ? error.message : 'Internet speed test failed.', 500, nextCheckAt, nextManualCheckAt)
-      throw previousError
+      state.previousError = new SpeedTestError(error instanceof Error ? error.message : 'Internet speed test failed.', 500, state.nextCheckAt, state.nextManualCheckAt)
+      throw state.previousError
     }).finally(() => { pending = null })
-    return pending
+    pending = { key, promise }
+    return promise
   }
 }

@@ -1,34 +1,42 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { addSpeedSample, emptySpeedHistory, loadSpeedHistory, parseSpeedResult, parseSpeedSchedule, saveSpeedHistory, speedIntervalMs, speedManualCooldownMs } from '../data/speedHistory'
+import { addSpeedSample, assignLegacySpeedHistory, emptySpeedHistory, loadSpeedHistory, loadUnassignedSpeedHistory, parseSpeedResult, parseSpeedSchedule, saveSpeedHistory, speedHistoryLimit, speedIntervalMs, speedManualCooldownMs } from '../data/speedHistory'
 import type { SpeedHistory } from '../data/speedHistory'
 
 function detail(cause: unknown) {
   return cause instanceof Error ? cause.message : 'An unexpected error occurred.'
 }
 
-function readHistory(): { saved: SpeedHistory; storageError: string | null; canSave: boolean } {
+function readHistory(key: string | null | undefined): { key: string | null | undefined; saved: SpeedHistory; storageError: string | null; canSave: boolean } {
+  if (key === null) return { key, saved: emptySpeedHistory(), storageError: null, canSave: false }
   try {
-    return { saved: loadSpeedHistory(), storageError: null, canSave: true }
+    return { key, saved: loadSpeedHistory(key), storageError: null, canSave: true }
   } catch (cause) {
     return {
-      saved: emptySpeedHistory(), canSave: false,
+      key, saved: emptySpeedHistory(), canSave: false,
       storageError: `Could not load speed history: ${detail(cause)} Existing storage will not be overwritten. New measurements are session-only.`,
     }
   }
 }
 
-function useSpeedHistory(enabled: boolean) {
-  const [state, setState] = useState(readHistory)
-  const current = useRef(state)
+function useSpeedHistory(enabled: boolean, networkKey?: string | null, networkIdentity?: string) {
+  const [storedState, setState] = useState(() => readHistory(networkKey))
+  const current = useRef(storedState)
+  const state = storedState.key === networkKey ? storedState : readHistory(networkKey)
+  if (state !== storedState) setState(state)
+  current.current = state
   const [testing, setTesting] = useState(false)
+  const [legacy, setLegacy] = useState<{ key: string | null | undefined; available: boolean; error: string | null }>({
+    key: networkKey, available: false, error: null,
+  })
   const [now, setNow] = useState(Date.now)
   const manualRequest = useRef<(() => void) | null>(null)
   const runManualTest = useCallback(() => { manualRequest.current?.() }, [])
   const commit = useCallback((saved: SpeedHistory) => {
+    if (current.current.key !== networkKey) return
     let storageError = current.current.storageError
     if (current.current.canSave) {
       try {
-        saveSpeedHistory(saved)
+        if (networkKey !== null) saveSpeedHistory(saved, networkKey)
         storageError = null
       } catch (cause) {
         storageError = `Could not save speed history: ${detail(cause)} Changes may be lost on reload.`
@@ -36,10 +44,42 @@ function useSpeedHistory(enabled: boolean) {
     }
     current.current = { ...current.current, saved, storageError }
     setState(current.current)
-  }, [])
+  }, [networkKey])
   const dismissError = useCallback(() => {
     commit({ ...current.current.saved, lastError: null })
   }, [commit])
+
+  useEffect(() => {
+    if (typeof networkKey !== 'string') {
+      setLegacy({ key: networkKey, available: false, error: null })
+      return
+    }
+    try {
+      setLegacy({ key: networkKey, available: loadUnassignedSpeedHistory() !== null, error: null })
+    } catch (cause) {
+      setLegacy({ key: networkKey, available: false, error: `Could not load earlier speed history: ${detail(cause)}` })
+    }
+  }, [networkKey])
+
+  function importLegacyHistory() {
+    if (typeof networkKey !== 'string' || current.current.key !== networkKey || !current.current.canSave ||
+      legacy.key !== networkKey || !legacy.available) return
+    try {
+      const previous = loadUnassignedSpeedHistory()
+      if (!previous) throw new Error('Earlier speed history is no longer available for import.')
+      const samples = [...new Map([...previous.samples, ...current.current.saved.samples].map((sample) => [sample.id, sample])).values()]
+        .sort((a, b) => Date.parse(a.measuredAt) - Date.parse(b.measuredAt))
+        .slice(-speedHistoryLimit)
+      const saved = { ...current.current.saved, samples }
+      saveSpeedHistory(saved, networkKey)
+      current.current = { ...current.current, saved, storageError: null }
+      setState(current.current)
+      assignLegacySpeedHistory(networkKey)
+      setLegacy({ key: networkKey, available: false, error: null })
+    } catch (cause) {
+      setLegacy({ key: networkKey, available: true, error: `Could not finish importing earlier speed history: ${detail(cause)} The original history is unchanged.` })
+    }
+  }
 
   useEffect(() => {
     setNow(Date.now())
@@ -89,6 +129,7 @@ function useSpeedHistory(enabled: boolean) {
       try {
         const headers: Record<string, string> = { 'X-Homefield-Speed': '1' }
         if (manual) headers['X-Homefield-Speed-Mode'] = 'manual'
+        if (networkIdentity !== undefined) headers['X-Homefield-Network'] = encodeURIComponent(networkIdentity)
         const response = await fetch('/api/speed', {
           method: 'POST', headers, signal: controller.signal,
         })
@@ -131,11 +172,14 @@ function useSpeedHistory(enabled: boolean) {
       if (timeout !== null) clearTimeout(timeout)
       controller?.abort()
     }
-  }, [enabled, commit])
+  }, [enabled, commit, networkIdentity])
 
   return {
     ...state.saved, storageError: state.storageError, testing, runManualTest, dismissError,
     canRunManual: enabled && !testing && now >= state.saved.nextManualCheckAt,
+    canImportLegacy: legacy.key === networkKey && legacy.available && state.canSave,
+    legacyImportError: legacy.key === networkKey ? legacy.error : null,
+    importLegacyHistory,
   }
 }
 
