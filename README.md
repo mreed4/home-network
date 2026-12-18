@@ -87,9 +87,10 @@ change or be reused; a device that changes IP needs another scan.
 
 The scanner uses the current default IPv4 route, probes up to 254 addresses,
 and reads the local neighbor table. It needs `ping` and `arp` on Windows or
-macOS, or `ping` and `ip` (iproute2) on Linux. Local DNS may provide device
-names; device and network name warnings appear in dismissible floating notices. mDNS and
-NetBIOS are not queried. Network names come from the operating
+macOS, or `ping` and `ip` (iproute2) on Linux. Device names are looked up using
+local DNS and, if needed, local mDNS. Some devices do not advertise a name;
+you can rename them manually. NetBIOS is not queried. Device and network name
+warnings appear in dismissible floating notices. Network names come from the operating
 system; Linux requires `nmcli`, and macOS Wi-Fi names may require permission.
 
 Networks are identified by interface, IPv4 range, and the name reported by the

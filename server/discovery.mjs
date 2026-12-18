@@ -2,9 +2,10 @@ import { execFile } from 'node:child_process'
 import { createSocket } from 'node:dgram'
 import { getServers } from 'node:dns'
 import { Resolver } from 'node:dns/promises'
-import { networkInterfaces, platform } from 'node:os'
+import { hostname, networkInterfaces, platform } from 'node:os'
 import { promisify } from 'node:util'
 import { readNetworkName } from './networkName.mjs'
+import { resolveMdnsHostname } from './mdns.mjs'
 
 const execFileAsync = promisify(execFile)
 const maxHosts = 254
@@ -216,6 +217,8 @@ export async function discoverDevices({
   getNeighbors = readNeighbors,
   getDnsServers = getServers,
   lookupHostname = resolveHostname,
+  lookupMdnsHostname = resolveMdnsHostname,
+  getLocalHostname = hostname,
   getNetworkName = readNetworkName,
   system = platform(),
   now = () => new Date(),
@@ -251,23 +254,39 @@ export async function discoverDevices({
   const addresses = [...found.values()]
   const localDnsServers = getDnsServers().filter((server) => hosts.includes(server))
   let nameLookupWarning = null
-  if (localDnsServers.length === 0) {
-    nameLookupWarning = 'No DNS server on the current IPv4 network is configured; device names could not be looked up.'
-  } else {
-    let nextName = 0
-    let lookupFailed = false
-    await Promise.all(Array.from({ length: Math.min(20, addresses.length) }, async () => {
-      while (nextName < addresses.length) {
-        const device = addresses[nextName++]
+  let nextName = 0
+  let dnsFailed = false
+  let mdnsFailed = false
+  await Promise.all(Array.from({ length: Math.min(20, addresses.length) }, async () => {
+    while (nextName < addresses.length) {
+      const device = addresses[nextName++]
+      if (device.ip === current.address) {
+        const localName = getLocalHostname().trim()
+        if (localName.length > 0 && localName.length <= 253 && !/[\x00-\x1f\x7f]/.test(localName)) device.hostname = localName
+      }
+      if (!device.hostname && localDnsServers.length > 0) {
         try {
           device.hostname = await lookupHostname(device.ip, localDnsServers)
         } catch (error) {
-          lookupFailed = true
+          dnsFailed = true
           console.warn('Device name lookup failed:', error instanceof Error ? error.message : String(error))
         }
       }
-    }))
-    if (lookupFailed) nameLookupWarning = 'Some device names could not be looked up. Check the local DNS server.'
+      if (!device.hostname && device.ip !== current.address) {
+        try {
+          device.hostname = await lookupMdnsHostname(device.ip, current.address)
+        } catch (error) {
+          mdnsFailed = true
+          console.warn('Local mDNS lookup failed:', error instanceof Error ? error.message : String(error))
+        }
+      }
+    }
+  }))
+  const unnamed = addresses.some((device) => !device.hostname)
+  if (dnsFailed || mdnsFailed) {
+    nameLookupWarning = 'Some device name lookups failed. Check the local DNS server and network settings.'
+  } else if (unnamed && localDnsServers.length === 0) {
+    nameLookupWarning = 'No local DNS server is configured. Some devices did not provide a name through mDNS.'
   }
 
   const confirmed = await identifyCurrentNetwork({ getInterface, getNetworkName, system })
